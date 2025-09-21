@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+docs/_build/
+.env.example
+
+.git/
+.gitignore
+README.md
+*.md
