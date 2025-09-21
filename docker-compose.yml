@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./workouts_udec_backend
+      dockerfile: Dockerfile
+    container_name: backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./workouts_udec_backend/.env
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./workouts_udec_frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./workouts_udec_frontend/.env
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    env_file:
+      - ./workouts_udec_backend/.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
+
