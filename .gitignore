@@ -170,3 +170,6 @@ pgdata/
 # Backup files
 *.bak
 *.backup
+
+workouts_udec_backend/.env
+workouts_udec_frontend/.env
