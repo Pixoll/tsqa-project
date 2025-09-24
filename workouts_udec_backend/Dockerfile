@@ -19,4 +19,7 @@ USER appuser
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
   CMD curl --fail http://localhost:8000/docs || exit 1
 
+RUN alembic revision --autogenerate -m "Initial migration"
+RUN alembic upgrade head
+
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
