@@ -1,40 +1,37 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { exerciseService } from '../../services/exerciseService';
+import React, {useMemo, useState} from 'react';
+import {useExercises} from '../../hooks/useExercises';
 import ExerciseTable from './ExerciseTable';
 import ExerciseModal from './ExerciseModal';
 import ExerciseFilters from './ExerciseFilters';
-import type { Exercise, ExerciseCreate } from '../../types/exercise';
+import type {Exercise, ExerciseCreate} from '../../types/exercise';
 
 const ExerciseManagement: React.FC = () => {
-  const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [loading, setLoading] = useState(true);
-  
+  const { exercises, loading, createExercise, updateExercise, deleteExercise } = useExercises();
+
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
   const [exerciseTypeFilter, setExerciseTypeFilter] = useState('');
   const [muscleGroupFilter, setMuscleGroupFilter] = useState('');
   const [equipmentFilter, setEquipmentFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+
+  // Modal states
   const [modalLoading, setModalLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
+
+  // Notification states
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    loadExercises();
-  }, []);
+  const showSuccessMessage = (message: string) => {
+    setSuccess(message);
+    setTimeout(() => setSuccess(''), 3000);
+  };
 
-  const loadExercises = async () => {
-    try {
-      setLoading(true);
-      const data = await exerciseService.getExercises(0, 1000); // Get all exercises
-      setExercises(data);
-    } catch (error: any) {
-      setError('Failed to load exercises');
-    } finally {
-      setLoading(false);
-    }
+  const showErrorMessage = (message: string) => {
+    setError(message);
+    setTimeout(() => setError(''), 3000);
   };
 
   const handleCreateExercise = () => {
@@ -47,26 +44,23 @@ const ExerciseManagement: React.FC = () => {
     setShowModal(true);
   };
 
-  const handleSaveExercise = async (exerciseData: ExerciseCreate | any) => {
+  const handleSaveExercise = async (exerciseData: ExerciseCreate | Partial<Exercise>) => {
     setModalLoading(true);
     setError('');
 
     try {
       if (editingExercise) {
-        // Update existing exercise
-        const updatedExercise = await exerciseService.updateExercise(editingExercise.id, exerciseData);
-        setExercises(exercises.map(e => e.id === editingExercise.id ? updatedExercise : e));
-        setSuccess('Exercise updated successfully');
+        await updateExercise(editingExercise.id, exerciseData);
+        showSuccessMessage('Exercise updated successfully');
       } else {
-        // Create new exercise
-        const newExercise = await exerciseService.createExercise(exerciseData as ExerciseCreate);
-        setExercises([...exercises, newExercise]);
-        setSuccess('Exercise created successfully');
+        await createExercise(exerciseData as ExerciseCreate);
+        showSuccessMessage('Exercise created successfully');
       }
       setShowModal(false);
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (error: any) {
-      throw error; // Let ExerciseModal handle the error display
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save exercise';
+      showErrorMessage(errorMessage);
+      throw err;
     } finally {
       setModalLoading(false);
     }
@@ -74,13 +68,11 @@ const ExerciseManagement: React.FC = () => {
 
   const handleDeleteExercise = async (exercise: Exercise) => {
     try {
-      await exerciseService.deleteExercise(exercise.id);
-      setExercises(exercises.filter(e => e.id !== exercise.id));
-      setSuccess('Exercise deleted successfully');
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (error: any) {
-      setError('Failed to delete exercise');
-      setTimeout(() => setError(''), 3000);
+      await deleteExercise(exercise.id);
+      showSuccessMessage('Exercise deleted successfully');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete exercise';
+      showErrorMessage(errorMessage);
     }
   };
 
@@ -99,21 +91,19 @@ const ExerciseManagement: React.FC = () => {
 
   // Get unique values for filter dropdowns
   const uniqueMuscleGroups = useMemo(() => {
-    const groups = exercises
+    return exercises
       .map(e => e.muscle_group)
       .filter((value): value is string => Boolean(value))
       .filter((value, index, self) => self.indexOf(value) === index)
       .sort();
-    return groups;
   }, [exercises]);
 
   const uniqueEquipment = useMemo(() => {
-    const equipment = exercises
+    return exercises
       .map(e => e.equipment)
       .filter((value): value is string => Boolean(value))
       .filter((value, index, self) => self.indexOf(value) === index)
       .sort();
-    return equipment;
   }, [exercises]);
 
   // Filter exercises based on current filters
@@ -122,7 +112,7 @@ const ExerciseManagement: React.FC = () => {
       // Search term filter
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
-        const matchesSearch = 
+        const matchesSearch =
           exercise.name.toLowerCase().includes(searchLower) ||
           exercise.description?.toLowerCase().includes(searchLower) ||
           exercise.muscle_group?.toLowerCase().includes(searchLower) ||
@@ -159,12 +149,12 @@ const ExerciseManagement: React.FC = () => {
   }, [exercises, searchTerm, exerciseTypeFilter, muscleGroupFilter, equipmentFilter, statusFilter]);
 
   // Calculate statistics based on filtered results
-  const stats = {
+  const stats = useMemo(() => ({
     total: filteredExercises.length,
     active: filteredExercises.filter(e => e.is_active).length,
     weightBased: filteredExercises.filter(e => e.exercise_type === 'WEIGHT_BASED').length,
     timeBased: filteredExercises.filter(e => e.exercise_type === 'TIME_BASED').length,
-  };
+  }), [filteredExercises]);
 
   return (
     <div className="space-y-6">

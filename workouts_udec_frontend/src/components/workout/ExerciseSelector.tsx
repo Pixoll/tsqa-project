@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useActiveWorkout } from '../../context/ActiveWorkoutContext';
-import { exerciseService } from '../../services/exerciseService';
+import { useExercises } from '../../hooks/useExercises';
 import type { Exercise } from '../../types/exercise';
 import { ExerciseType } from '../../types/exercise';
 
@@ -11,31 +11,18 @@ interface ExerciseSelectorProps {
 
 const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) => {
   const { activeWorkout, addExerciseToWorkout } = useActiveWorkout();
-  const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { exercises, loading } = useExercises();
+
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [exerciseTypeFilter, setExerciseTypeFilter] = useState('');
   const [muscleGroupFilter, setMuscleGroupFilter] = useState('');
   const [addingExerciseId, setAddingExerciseId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      loadExercises();
-    }
-  }, [isOpen]);
-
-  const loadExercises = async () => {
-    try {
-      setLoading(true);
-      const exercisesData = await exerciseService.getExercises(0, 1000);
-      setExercises(exercisesData.filter(ex => ex.is_active));
-    } catch (err: any) {
-      setError('Failed to load exercises');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Filter only active exercises
+  const activeExercises = useMemo(() => {
+    return exercises.filter(ex => ex.is_active);
+  }, [exercises]);
 
   const handleAddExercise = async (exercise: Exercise) => {
     if (!activeWorkout) {
@@ -47,20 +34,19 @@ const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) 
     try {
       setAddingExerciseId(exercise.id);
       setError('');
-      
+
       const orderInWorkout = (activeWorkout.workout_exercises?.length || 0) + 1;
-      
+
       const exerciseData = {
         exercise_id: exercise.id,
         order_index: orderInWorkout
       };
-      
+
       await addExerciseToWorkout(exerciseData);
       onClose();
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || err.message || 'Failed to add exercise';
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to add exercise';
       setError(errorMessage);
-      // Don't close modal on error, let user retry
     } finally {
       setAddingExerciseId(null);
     }
@@ -72,21 +58,21 @@ const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) 
 
   // Get unique muscle groups for filtering
   const uniqueMuscleGroups = useMemo(() => {
-    const groups = exercises
+    const groups = activeExercises
       .map(e => e.muscle_group)
-      .filter(Boolean)
+      .filter((value): value is string => Boolean(value))
       .filter((value, index, self) => self.indexOf(value) === index)
       .sort();
     return groups;
-  }, [exercises]);
+  }, [activeExercises]);
 
   // Filter exercises based on search and filters
   const filteredExercises = useMemo(() => {
-    return exercises.filter(exercise => {
+    return activeExercises.filter(exercise => {
       // Search term filter
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
-        const matchesSearch = 
+        const matchesSearch =
           exercise.name.toLowerCase().includes(searchLower) ||
           exercise.description?.toLowerCase().includes(searchLower) ||
           exercise.muscle_group?.toLowerCase().includes(searchLower) ||
@@ -106,7 +92,7 @@ const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) 
 
       return true;
     });
-  }, [exercises, searchTerm, exerciseTypeFilter, muscleGroupFilter]);
+  }, [activeExercises, searchTerm, exerciseTypeFilter, muscleGroupFilter]);
 
   const handleClose = () => {
     setSearchTerm('');
@@ -208,13 +194,13 @@ const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) 
               {filteredExercises.map((exercise) => {
                 const isInWorkout = isExerciseInWorkout(exercise.id);
                 const isAdding = addingExerciseId === exercise.id;
-                
+
                 return (
                   <div
                     key={exercise.id}
                     className={`p-4 border rounded-lg ${
-                      isInWorkout 
-                        ? 'border-green-200 bg-green-50' 
+                      isInWorkout
+                        ? 'border-green-200 bg-green-50'
                         : 'border-gray-200 bg-white hover:bg-gray-50'
                     }`}
                   >
@@ -240,7 +226,7 @@ const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({ isOpen, onClose }) 
                           <p className="mt-2 text-sm text-gray-600 line-clamp-2">{exercise.description}</p>
                         )}
                       </div>
-                      
+
                       <div className="ml-4">
                         {isInWorkout ? (
                           <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">

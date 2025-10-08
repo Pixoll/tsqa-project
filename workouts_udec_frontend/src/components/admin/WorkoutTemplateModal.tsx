@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { workoutTemplateService } from '../../services/workoutService';
-import { exerciseService } from '../../services/exerciseService';
-import type { 
-  WorkoutTemplate, 
-  WorkoutTemplateCreate, 
+import { useExercises } from '../../hooks/useExercises';
+import type {
+  WorkoutTemplate,
+  WorkoutTemplateCreate,
   WorkoutTemplateUpdate,
   WorkoutTemplateExercise
 } from '../../types/workout';
@@ -17,24 +17,23 @@ interface WorkoutTemplateModalProps {
 }
 
 const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
-  isOpen,
-  onClose,
-  template,
-  onSave
-}) => {
+                                                                     isOpen,
+                                                                     onClose,
+                                                                     template,
+                                                                     onSave
+                                                                   }) => {
+  const { exercises: availableExercises, loading: exercisesLoading } = useExercises();
+
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isPublic, setIsPublic] = useState(false);
   const [templateExercises, setTemplateExercises] = useState<WorkoutTemplateExercise[]>([]);
-  const [availableExercises, setAvailableExercises] = useState<Exercise[]>([]);
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [exercisesLoading, setExercisesLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
-      loadAvailableExercises();
       if (template) {
         setName(template.name);
         setDescription(template.description || '');
@@ -46,18 +45,6 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
     }
   }, [isOpen, template]);
 
-  const loadAvailableExercises = async () => {
-    try {
-      setExercisesLoading(true);
-      const exercises = await exerciseService.getExercises();
-      setAvailableExercises(exercises);
-    } catch (err) {
-      console.error('Failed to load exercises:', err);
-    } finally {
-      setExercisesLoading(false);
-    }
-  };
-
   const resetForm = () => {
     setName('');
     setDescription('');
@@ -68,7 +55,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim()) {
       setError('Template name is required');
       return;
@@ -106,8 +93,8 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
 
       onSave(savedTemplate);
     } catch (err) {
-      const error = err as { response?: { data?: { detail?: string } }; message?: string };
-      setError(error.response?.data?.detail || error.message || 'Failed to save template');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save template';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -125,9 +112,9 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
           suggested_weight: exercise.exercise_type === 'WEIGHT_BASED' ? 20 : undefined,
           suggested_duration: exercise.exercise_type === 'TIME_BASED' ? 30 : undefined
         };
-        
+
         const newTemplateExercise = await workoutTemplateService.addExerciseToTemplate(template.id, exerciseData);
-        
+
         // Create the full object with exercise data
         const fullExercise: WorkoutTemplateExercise = {
           id: newTemplateExercise.id,
@@ -143,7 +130,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
           created_at: newTemplateExercise.created_at || new Date().toISOString(),
           updated_at: newTemplateExercise.updated_at || new Date().toISOString()
         };
-        
+
         setTemplateExercises([...templateExercises, fullExercise]);
         setShowExerciseSelector(false);
       } catch (err) {
@@ -188,7 +175,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
   };
 
   const handleUpdateExercise = (exerciseId: number, updates: Partial<WorkoutTemplateExercise>) => {
-    setTemplateExercises(templateExercises.map(te => 
+    setTemplateExercises(templateExercises.map(te =>
       te.id === exerciseId ? { ...te, ...updates } : te
     ));
   };
@@ -202,7 +189,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
 
     const newExercises = [...templateExercises];
     [newExercises[currentIndex], newExercises[newIndex]] = [newExercises[newIndex], newExercises[currentIndex]];
-    
+
     // Update order_index
     newExercises.forEach((exercise, index) => {
       exercise.order_index = index + 1;
@@ -345,7 +332,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
                             {templateExercise.exercise?.muscle_group || 'Unknown muscle group'}
                           </p>
                         </div>
-                        
+
                         <div className="flex items-center space-x-2">
                           <button
                             type="button"
@@ -517,7 +504,7 @@ const WorkoutTemplateModal: React.FC<WorkoutTemplateModalProps> = ({
                       </div>
                     </div>
                   ))}
-                  
+
                   {filteredExercises.length === 0 && (
                     <div className="text-center py-8">
                       <p className="text-gray-500">No more exercises available to add</p>
