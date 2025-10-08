@@ -1,38 +1,35 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { adminService } from '../../services/adminService';
+import React, { useState, useMemo } from 'react';
+import { useUsers } from '../../hooks/useUsers';
 import UserTable from './UserTable';
 import UserModal from './UserModal';
 import UserFilters from './UserFilters';
 import type { User, UserCreate } from '../../types/auth';
 
 const AdminDashboard: React.FC = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
-  
+  const { users, loading, createUser, updateUser, deleteUser } = useUsers();
+
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+
+  // Modal states
   const [modalLoading, setModalLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+
+  // Notification states
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    loadUsers();
-  }, []);
+  const showSuccessMessage = (message: string) => {
+    setSuccess(message);
+    setTimeout(() => setSuccess(''), 3000);
+  };
 
-  const loadUsers = async () => {
-    try {
-      setLoading(true);
-      const data = await adminService.getUsers();
-      setUsers(data);
-    } catch (error: any) {
-      setError('Failed to load users');
-    } finally {
-      setLoading(false);
-    }
+  const showErrorMessage = (message: string) => {
+    setError(message);
+    setTimeout(() => setError(''), 3000);
   };
 
   const handleCreateUser = () => {
@@ -45,26 +42,22 @@ const AdminDashboard: React.FC = () => {
     setShowModal(true);
   };
 
-  const handleSaveUser = async (userData: UserCreate | any) => {
+  const handleSaveUser = async (userData: UserCreate | Partial<User>) => {
     setModalLoading(true);
     setError('');
 
     try {
       if (editingUser) {
-        // Update existing user
-        const updatedUser = await adminService.updateUser(editingUser.id, userData);
-        setUsers(users.map(u => u.id === editingUser.id ? updatedUser : u));
-        setSuccess('User updated successfully');
+        await updateUser(editingUser.id, userData);
+        showSuccessMessage('User updated successfully');
       } else {
-        // Create new user
-        const newUser = await adminService.createUser(userData as UserCreate);
-        setUsers([...users, newUser]);
-        setSuccess('User created successfully');
+        await createUser(userData as UserCreate);
+        showSuccessMessage('User created successfully');
       }
       setShowModal(false);
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (error: any) {
-      throw error; // Let UserModal handle the error display
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save user';
+      showErrorMessage(errorMessage);
     } finally {
       setModalLoading(false);
     }
@@ -72,13 +65,11 @@ const AdminDashboard: React.FC = () => {
 
   const handleDeleteUser = async (user: User) => {
     try {
-      await adminService.deleteUser(user.id);
-      setUsers(users.filter(u => u.id !== user.id));
-      setSuccess('User deleted successfully');
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (error: any) {
-      setError('Failed to delete user');
-      setTimeout(() => setError(''), 3000);
+      await deleteUser(user.id);
+      showSuccessMessage('User deleted successfully');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete user';
+      showErrorMessage(errorMessage);
     }
   };
 
@@ -99,7 +90,7 @@ const AdminDashboard: React.FC = () => {
       // Search term filter
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
-        const matchesSearch = 
+        const matchesSearch =
           user.username.toLowerCase().includes(searchLower) ||
           user.email.toLowerCase().includes(searchLower) ||
           user.full_name?.toLowerCase().includes(searchLower);
