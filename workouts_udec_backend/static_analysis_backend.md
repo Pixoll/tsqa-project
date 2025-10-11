@@ -1,0 +1,102 @@
+# Análisis Estático Backend - Herramienta: autoflake
+
+## Presentación de autoflake
+Autoflake es una herramienta de análisis estático para Python con capacidades bien definidas,
+este se encarga principalmente de detectar y eliminar automáticamente importaciones y variables no utilizadas en el codigo.
+Manteniendo asi un codigo más limpio, legible y facil de mantener.
+
+## Resultados
+Para fines practicos de la actividad, para realizar el analysis de la carpeta principal nos aseguramos de no realizar ningún cambio en el codigo.
+Tras analizar la carpeta `app/`, los resultados fueron los siguientes:
+
+```console
+$ autoflake --check --remove-unused-variables --remove-all-unused-imports -r app/
+
+app\api\main_router.py: No issues detected!
+
+app\db\__init__.py: No issues detected!
+
+app\models\user.py: No issues detected!
+
+app\models\workout.py: No issues detected!
+
+app\schemas\__init__.py: No issues detected!
+
+app\api\__init__.py: No issues detected!
+
+app\schemas\user.py: No issues detected!
+
+app\__init__.py: No issues detected!
+
+app\core\__init__.py: No issues detected!
+
+app\crud\base.py: No issues detected!
+
+app\crud\crud_exercise.py: No issues detected!
+
+app\crud\crud_user.py: No issues detected!
+
+app\crud\__init__.py: No issues detected!
+
+app\db\base.py: Unused imports/variables detected
+
+app\db\base_class.py: No issues detected!
+
+app\db\session.py: No issues detected!
+
+app\models\exercise.py: No issues detected!
+
+app\models\__init__.py: No issues detected!
+
+app\schemas\exercise.py: No issues detected!
+
+app\schemas\workout.py: No issues detected!
+
+app\api\endpoints\auth.py: No issues detected!
+
+app\api\endpoints\admin.py: No issues detected!
+
+app\api\dependencies.py: No issues detected!
+
+app\crud\crud_workout.py: Unused imports/variables detected
+
+app\api\endpoints\exercises.py: No issues detected!
+
+app\api\endpoints\users.py: No issues detected!
+
+app\api\endpoints\__init__.py: No issues detected!
+
+app\core\config.py: No issues detected!
+
+app\api\endpoints\workouts.py: Unused imports/variables detected
+
+app\core\security.py: No issues detected!
+
+
+```
+
+- **21 archivos**: No se detectaron problemas. El código está limpio respecto a imports/variables no usados.
+- **3 archivos** con advertencias:
+  - `app\db\base.py`: Unused imports/variables detected
+  - `app\crud\crud_workout.py`: Unused imports/variables detected
+  - `app\api\endpoints\workouts.py`: Unused imports/variables detected
+
+## Retrospectiva sobre el uso de autoflake
+
+El uso de autoflake en el backend del proyecto resultó ser rápido y sencillo. La herramienta identificó importaciones y variables no utilizadas,
+lo cual es útil para mantener el código limpio y prevenir “ruido” que puede dificultar el mantenimiento. 
+En este caso, la mayoría de los archivos estaban libres de problemas, lo que evidencia buenas prácticas.
+Sin embargo, autoflake detectó y permitió corregir pequeños descuidos en tres archivos.
+
+El principal valor de autoflake es que permite automatizar una tarea tediosa y propensa a errores humanos, 
+especialmente en proyectos grandes donde es fácil olvidar código no utilizado después de refactorizaciones o cambios rápidos.
+Además, contribuye a la mantenibilidad y legibilidad, ya que un código sin estos extras es más fácil de entender 
+para nuevos miembros del equipo o para futuras revisiones.
+
+Como limitación, autoflake no detecta otros problemas más complejos (como code smells de diseño o problemas de seguridad).
+Por eso, se recomienda usarla en conjunto con otras herramientas de análisis estático más avanzadas.
+
+En conclusión, autoflake es muy relevante para cualquier proyecto Python y especialmente útil en repositorios donde colaboran varias personas. 
+Su integración en flujos de CI/CD puede mejorar la calidad del código de forma continua y automática.
+
+---
