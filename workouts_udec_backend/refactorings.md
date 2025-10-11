@@ -23,3 +23,22 @@ autoflake --in-place --remove-unused-variables --remove-all-unused-imports app/d
 El archivo es ahora más claro, fácil de mantener y menos propenso a errores por residuos de código.
 
 ---
+
+## Refactorización 2: Limpieza de imports y variables no utilizadas en `app/crud/crud_workout.py`
+
+### Contexto
+El análisis realizado con autoflake detectó la presencia de importaciones y variables no utilizadas en `app/crud/crud_workout.py`.
+
+### Motivo
+Mantener código innecesario contribuye a la acumulación de deuda técnica, dificulta el mantenimiento y puede inducir a 
+errores al dar la impresión de que ciertas dependencias o variables son relevantes cuando no lo son.
+
+### Solución
+Se aplicó autoflake para eliminar automáticamente los imports y variables no utilizados, asegurando que el archivo contenga únicamente el código necesario.
+```console
+autoflake --in-place --remove-unused-variables --remove-all-unused-imports app/crud/crud_workout.py
+```
+### Ventaja
+La limpieza del archivo lo hace más legible, reduce el ruido visual y facilita futuras tareas de mantenimiento o ampliación.
+
+---
