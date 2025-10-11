@@ -42,3 +42,24 @@ autoflake --in-place --remove-unused-variables --remove-all-unused-imports app/c
 La limpieza del archivo lo hace más legible, reduce el ruido visual y facilita futuras tareas de mantenimiento o ampliación.
 
 ---
+
+## Refactorización 3: Limpieza de imports y variables no utilizadas en `app/api/endpoints/workouts.py`
+
+### Contexto
+El análisis con autoflake identificó importaciones y/o variables no utilizadas en `app/api/endpoints/workouts.py`.
+
+### Motivo
+El código residual, como los imports y variables no utilizados, puede generar confusión, aumentar la deuda técnica y 
+dificultar el mantenimiento y la comprensión del archivo, especialmente en módulos vinculados a la lógica de negocio
+y endpoints de la API.
+
+### Solución
+Se utilizó autoflake para eliminar automáticamente los imports y variables innecesarios, asegurando que el archivo solo contenga el código relevante y activo.
+```console
+autoflake --in-place --remove-unused-variables --remove-all-unused-imports app/api/endpoints/workouts.py
+```
+### Ventaja
+El archivo resultante es más limpio, sencillo de entender y menos propenso a confusiones o errores derivados de código 
+residual, lo que facilita su mantenimiento y futuras ampliaciones.
+
+---
