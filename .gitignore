@@ -138,11 +138,6 @@ coverage/
 # nyc test coverage
 .nyc_output
 
-# lock files
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
 # Editor directories and files
 .vscode/
 !.vscode/extensions.json
