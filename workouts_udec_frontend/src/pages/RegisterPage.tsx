@@ -1,8 +1,6 @@
-import React from 'react';
-import RegisterForm from '../components/auth/RegisterForm';
+import type { JSX } from "react";
+import RegisterForm from "../components/auth/RegisterForm";
 
-const RegisterPage: React.FC = () => {
-  return <RegisterForm />;
-};
-
-export default RegisterPage;
+export default function RegisterPage(): JSX.Element {
+  return <RegisterForm/>;
+}

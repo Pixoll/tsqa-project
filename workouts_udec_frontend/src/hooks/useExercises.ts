@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
-import { exerciseService } from '../services/exerciseService';
-import type { Exercise, ExerciseCreate } from '../types/exercise';
+import { useCallback, useEffect, useState } from "react";
+import { exerciseService } from "../services/exerciseService";
+import type { Exercise, ExerciseCreate } from "../types/exercise";
 
 type UseExercisesReturn = {
   exercises: Exercise[];
@@ -11,21 +11,21 @@ type UseExercisesReturn = {
   updateExercise: (id: number, exerciseData: Partial<Exercise>) => Promise<void>;
   deleteExercise: (id: number) => Promise<void>;
   clearError: () => void;
-}
+};
 
-export const useExercises = (): UseExercisesReturn => {
+export function useExercises(): UseExercisesReturn {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const loadExercises = useCallback(async () => {
     try {
       setLoading(true);
-      setError('');
+      setError("");
       const data = await exerciseService.getExercises(0, 1000);
       setExercises(data);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load exercises';
+      const errorMessage = err instanceof Error ? err.message : "Failed to load exercises";
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -48,7 +48,7 @@ export const useExercises = (): UseExercisesReturn => {
   }, []);
 
   const clearError = useCallback(() => {
-    setError('');
+    setError("");
   }, []);
 
   useEffect(() => {
@@ -65,4 +65,4 @@ export const useExercises = (): UseExercisesReturn => {
     deleteExercise,
     clearError,
   };
-};
+}

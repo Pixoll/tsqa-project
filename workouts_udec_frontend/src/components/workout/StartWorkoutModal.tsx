@@ -1,29 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { useActiveWorkout } from '../../context/ActiveWorkoutContext';
-import { workoutService } from '../../services/workoutService';
-import type { WorkoutTemplate } from '../../types/workout';
+import { type JSX, useEffect, useState } from "react";
+import { useActiveWorkout } from "../../context/ActiveWorkoutContext";
+import { workoutService } from "../../services/workoutService";
+import type { WorkoutTemplate } from "../../types/workout";
 
-interface StartWorkoutModalProps {
+type StartWorkoutModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onWorkoutStarted: () => void;
-}
+};
 
-const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
+export default function StartWorkoutModal({
   isOpen,
   onClose,
   onWorkoutStarted
-}) => {
+}: StartWorkoutModalProps): JSX.Element | null {
   const { startWorkout, startWorkoutFromTemplate, loading } = useActiveWorkout();
-  const [workoutName, setWorkoutName] = useState('');
+  const [workoutName, setWorkoutName] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [templatesLoading, setTemplatesLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (isOpen) {
-      loadTemplates();
+      void loadTemplates();
     }
   }, [isOpen]);
 
@@ -32,8 +32,8 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
       setTemplatesLoading(true);
       const templatesData = await workoutService.getWorkoutTemplates();
       setTemplates(templatesData);
-    } catch (err: any) {
-      console.error('Failed to load templates:', err);
+    } catch (err) {
+      console.error("Failed to load templates:", err);
     } finally {
       setTemplatesLoading(false);
     }
@@ -41,25 +41,26 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
 
   const handleStartWorkout = async () => {
     try {
-      setError('');
-      
+      setError("");
+
       if (selectedTemplate) {
         await startWorkoutFromTemplate(selectedTemplate, { name: workoutName || undefined });
       } else {
         await startWorkout({ name: workoutName || undefined });
       }
-      
+
       handleClose();
       onWorkoutStarted();
-    } catch (err: any) {
-      setError(err.response?.data?.detail || err.message || 'Failed to start workout');
+    } catch (err) {
+      const error = err as { response?: { data?: { detail?: string } }; message?: string };
+      setError(error.response?.data?.detail ?? error.message ?? "Failed to start workout");
     }
   };
 
   const handleClose = () => {
-    setWorkoutName('');
+    setWorkoutName("");
     setSelectedTemplate(null);
-    setError('');
+    setError("");
     onClose();
   };
 
@@ -75,7 +76,7 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
             className="text-gray-400 hover:text-gray-600"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
         </div>
@@ -96,18 +97,23 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
               type="text"
               id="workoutName"
               value={workoutName}
-              onChange={(e) => setWorkoutName(e.target.value)}
+              onChange={(e) => {
+                setWorkoutName(e.target.value);
+              }}
               placeholder="e.g., Push Day, Morning Run, etc."
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className={
+                "w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 "
+                + "focus:ring-indigo-500 focus:border-transparent"
+              }
             />
           </div>
 
           {/* Template Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <span className="block text-sm font-medium text-gray-700 mb-2">
               Start from Template (Optional)
-            </label>
-            
+            </span>
+
             {templatesLoading ? (
               <div className="flex items-center justify-center p-4">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
@@ -115,22 +121,29 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
             ) : (
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 <div>
-                  <label className="flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer">
+                  <label
+                    className={
+                      "flex items-center p-3 border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer"
+                    }
+                  >
                     <input
                       type="radio"
                       name="template"
                       value=""
                       checked={selectedTemplate === null}
-                      onChange={() => setSelectedTemplate(null)}
+                      onChange={() => {
+                        setSelectedTemplate(null);
+                      }}
                       className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
                     />
+                    {""}
                     <div className="ml-3">
                       <div className="text-sm font-medium text-gray-900">Blank Workout</div>
                       <div className="text-xs text-gray-500">Start with no exercises</div>
                     </div>
                   </label>
                 </div>
-                
+
                 {templates.map((template) => (
                   <div key={template.id} className="border border-gray-200 rounded-md">
                     <label className="flex items-start p-3 hover:bg-gray-50 cursor-pointer">
@@ -139,7 +152,9 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
                         name="template"
                         value={template.id}
                         checked={selectedTemplate === template.id}
-                        onChange={() => setSelectedTemplate(template.id)}
+                        onChange={() => {
+                          setSelectedTemplate(template.id);
+                        }}
                         className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 mt-0.5"
                       />
                       <div className="ml-3 flex-1">
@@ -147,16 +162,21 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
                           <div className="text-sm font-medium text-gray-900">{template.name}</div>
                           <div className="flex items-center space-x-2">
                             <span className="text-xs text-gray-500">
-                              {template.template_exercises?.length || 0} exercises
+                              {template.template_exercises?.length ?? 0} exercises
                             </span>
                             {template.is_public && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                              <span
+                                className={
+                                  "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 "
+                                  + "text-green-800"
+                                }
+                              >
                                 Public
                               </span>
                             )}
                           </div>
                         </div>
-                        
+
                         {template.description && (
                           <div className="text-xs text-gray-500 mt-1">{template.description}</div>
                         )}
@@ -172,15 +192,21 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
                                 .map((templateExercise) => (
                                   <div key={templateExercise.id} className="flex items-center justify-between text-xs">
                                     <span className="text-gray-600 truncate">
-                                      {templateExercise.order_index}. {templateExercise.exercise?.name || `Exercise ID: ${templateExercise.exercise_id}`}
+                                      {templateExercise.order_index}.{" "}
+                                      {templateExercise.exercise?.name.length
+                                        ? templateExercise.exercise.name
+                                        : `Exercise ID: ${templateExercise.exercise_id}`
+                                      }
                                     </span>
                                     <span className="text-gray-400 ml-2 flex-shrink-0">
                                       {templateExercise.suggested_sets && `${templateExercise.suggested_sets} sets`}
-                                      {templateExercise.exercise?.exercise_type === 'WEIGHT_BASED' && templateExercise.suggested_reps && 
-                                        ` × ${templateExercise.suggested_reps} reps`
+                                      {templateExercise.exercise?.exercise_type === "WEIGHT_BASED"
+                                        && templateExercise.suggested_reps
+                                        && ` × ${templateExercise.suggested_reps} reps`
                                       }
-                                      {templateExercise.exercise?.exercise_type === 'TIME_BASED' && templateExercise.suggested_duration && 
-                                        ` × ${Math.floor(templateExercise.suggested_duration / 60)}:${(templateExercise.suggested_duration % 60).toString().padStart(2, '0')}`
+                                      {templateExercise.exercise?.exercise_type === "TIME_BASED"
+                                        && templateExercise.suggested_duration
+                                        && ` × ${durationToText(templateExercise.suggested_duration)}`
                                       }
                                     </span>
                                   </div>
@@ -198,7 +224,7 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
                     </label>
                   </div>
                 ))}
-                
+
                 {templates.length === 0 && (
                   <div className="text-center py-4 text-gray-500 text-sm">
                     No workout templates available
@@ -213,14 +239,21 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
         <div className="flex space-x-3 justify-end mt-6 pt-4 border-t border-gray-200">
           <button
             onClick={handleClose}
-            className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className={
+              "px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 "
+              + "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            }
           >
             Cancel
           </button>
           <button
-            onClick={handleStartWorkout}
+            onClick={() => void handleStartWorkout()}
             disabled={loading}
-            className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+            className={
+              "px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 "
+              + "hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 "
+              + "disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+            }
           >
             {loading && (
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
@@ -231,6 +264,10 @@ const StartWorkoutModal: React.FC<StartWorkoutModalProps> = ({
       </div>
     </div>
   );
-};
+}
 
-export default StartWorkoutModal;
+function durationToText(duration: number): string {
+  const mins = Math.floor(duration / 60);
+  const secs = (duration % 60).toString().padStart(2, "0");
+  return `${mins}:${secs}`;
+}

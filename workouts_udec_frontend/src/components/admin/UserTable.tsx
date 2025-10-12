@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import type { User } from '../../types/auth';
+import { type JSX, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import type { User } from "../../types/auth";
 
-interface UserTableProps {
+type UserTableProps = {
   users: User[];
   onEditUser: (user: User) => void;
   onDeleteUser: (user: User) => void;
   loading: boolean;
-}
+};
 
-const UserTable: React.FC<UserTableProps> = ({
+export default function UserTable({
   users,
   onEditUser,
   onDeleteUser,
   loading
-}) => {
+}: UserTableProps): JSX.Element {
   const { user: currentUser } = useAuth();
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
 
@@ -37,7 +37,7 @@ const UserTable: React.FC<UserTableProps> = ({
         <div className="animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
           <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
+            {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="h-4 bg-gray-200 rounded"></div>
             ))}
           </div>
@@ -54,7 +54,7 @@ const UserTable: React.FC<UserTableProps> = ({
           Manage user accounts and permissions
         </p>
       </div>
-      
+
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -93,7 +93,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     </div>
                     <div className="ml-4">
                       <div className="text-sm font-medium text-gray-900">
-                        {user.full_name || user.username}
+                        {user.full_name?.length ? user.full_name : user.username}
                       </div>
                       <div className="text-sm text-gray-500">@{user.username}</div>
                     </div>
@@ -106,22 +106,22 @@ const UserTable: React.FC<UserTableProps> = ({
                   <span
                     className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                       user.is_active
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-800"
                     }`}
                   >
-                    {user.is_active ? 'Active' : 'Inactive'}
+                    {user.is_active ? "Active" : "Inactive"}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <span
                     className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                       user.is_admin
-                        ? 'bg-purple-100 text-purple-800'
-                        : 'bg-gray-100 text-gray-800'
+                        ? "bg-purple-100 text-purple-800"
+                        : "bg-gray-100 text-gray-800"
                     }`}
                   >
-                    {user.is_admin ? 'Admin' : 'User'}
+                    {user.is_admin ? "Admin" : "User"}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -137,14 +137,21 @@ const UserTable: React.FC<UserTableProps> = ({
                     ) : deleteConfirm === user.id ? (
                       <>
                         <button
-                          onClick={() => handleDeleteClick(user)}
+                          onClick={() => {
+                            handleDeleteClick(user);
+                          }}
                           className="bg-red-600 text-white hover:bg-red-700 px-3 py-1 rounded text-sm flex-shrink-0"
                         >
                           Confirm
                         </button>
                         <button
-                          onClick={() => setDeleteConfirm(null)}
-                          className="text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            setDeleteConfirm(null);
+                          }}
+                          className={
+                            "text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1 rounded text-sm "
+                            + "flex-shrink-0"
+                          }
                         >
                           Cancel
                         </button>
@@ -152,14 +159,24 @@ const UserTable: React.FC<UserTableProps> = ({
                     ) : (
                       <>
                         <button
-                          onClick={() => onEditUser(user)}
-                          className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            onEditUser(user);
+                          }}
+                          className={
+                            "text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded "
+                            + "text-sm flex-shrink-0"
+                          }
                         >
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDeleteClick(user)}
-                          className="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            handleDeleteClick(user);
+                          }}
+                          className={
+                            "text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded text-sm "
+                            + "flex-shrink-0"
+                          }
                         >
                           Delete
                         </button>
@@ -172,7 +189,7 @@ const UserTable: React.FC<UserTableProps> = ({
           </tbody>
         </table>
       </div>
-      
+
       {users.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500">No users found</p>
@@ -180,6 +197,4 @@ const UserTable: React.FC<UserTableProps> = ({
       )}
     </div>
   );
-};
-
-export default UserTable;
+}

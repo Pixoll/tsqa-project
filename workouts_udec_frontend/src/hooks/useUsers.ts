@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
-import {adminService} from "../services/adminService.ts";
-import type { UserCreate, User} from "../types/auth.ts";
+import { useCallback, useEffect, useState } from "react";
+import { adminService } from "../services/adminService.ts";
+import type { User, UserCreate } from "../types/auth.ts";
 
-interface UseUsersReturn {
+type UseUsersReturn = {
   users: User[];
   loading: boolean;
   error: string;
@@ -11,21 +11,21 @@ interface UseUsersReturn {
   updateUser: (id: number, userData: Partial<User>) => Promise<void>;
   deleteUser: (id: number) => Promise<void>;
   clearError: () => void;
-}
+};
 
-export const useUsers = (): UseUsersReturn => {
+export function useUsers(): UseUsersReturn {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const loadUsers = useCallback(async () => {
     try {
       setLoading(true);
-      setError('');
+      setError("");
       const data = await adminService.getUsers();
       setUsers(data);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load users';
+      const errorMessage = err instanceof Error ? err.message : "Failed to load users";
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -48,7 +48,7 @@ export const useUsers = (): UseUsersReturn => {
   }, []);
 
   const clearError = useCallback(() => {
-    setError('');
+    setError("");
   }, []);
 
   useEffect(() => {
@@ -65,4 +65,4 @@ export const useUsers = (): UseUsersReturn => {
     deleteUser,
     clearError,
   };
-};
+}

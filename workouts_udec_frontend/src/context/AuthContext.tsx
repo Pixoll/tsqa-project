@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
-import type { User, LoginCredentials, UserCreate, AuthContextType } from '../types/auth';
-import { authService } from '../services/authService';
+import type { ReactNode } from "react";
+import { createContext, type JSX, useContext, useEffect, useState } from "react";
+import { authService } from "../services/authService";
+import type { AuthContextType, LoginCredentials, User, UserCreate } from "../types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -13,11 +13,11 @@ export const useAuth = () => {
   return context;
 };
 
-interface AuthProviderProps {
+type AuthProviderProps = {
   children: ReactNode;
-}
+};
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
@@ -33,6 +33,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setUser(currentUser);
           setToken(storedToken);
         } catch (error) {
+          console.error(error);
           localStorage.removeItem('token');
           localStorage.removeItem('user');
           setToken(null);
@@ -45,7 +46,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setLoading(false);
     };
 
-    initAuth();
+    void initAuth();
   }, []);
 
   const login = async (credentials: LoginCredentials) => {
@@ -62,6 +63,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(user));
       setUser(user);
     } catch (error) {
+      console.error(error);
       throw error;
     }
   };
@@ -74,10 +76,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await login({ username: userData.email, password: userData.password });
       } catch (loginError) {
         // Registration succeeded, but auto-login failed
-        // User can manually login instead
+        // User can manually log in instead
         console.warn('Auto-login after registration failed:', loginError);
       }
     } catch (error) {
+      console.error(error);
       throw error;
     }
   };
@@ -104,4 +107,4 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
+}

@@ -1,68 +1,100 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
+import { type JSX, type ReactNode, useEffectEvent } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { workoutService } from "../services/workoutService";
 import type {
+  ExerciseSetCreate,
+  ExerciseSetUpdate,
   Workout,
   WorkoutCreate,
   WorkoutExerciseCreate,
-  ExerciseSetCreate,
-  ExerciseSetUpdate
-} from '../types/workout';
-import { workoutService } from '../services/workoutService';
+} from "../types/workout";
 
-interface ActiveWorkoutContextType {
+type ActiveWorkoutContextType = {
   // State
   activeWorkout: Workout | null;
   loading: boolean;
   error: string | null;
   workoutTimer: number; // seconds since workout started
-  
+
   // Actions
   startWorkout: (workoutData: WorkoutCreate) => Promise<void>;
   startWorkoutFromTemplate: (templateId: number, workoutData?: Partial<WorkoutCreate>) => Promise<void>;
   completeWorkout: () => Promise<void>;
   cancelWorkout: () => Promise<void>;
   updateWorkoutNotes: (notes: string) => Promise<void>;
-  
+
   // Exercise management
   addExerciseToWorkout: (exerciseData: WorkoutExerciseCreate) => Promise<void>;
   removeExerciseFromWorkout: (workoutExerciseId: number) => Promise<void>;
   updateExerciseNotes: (workoutExerciseId: number, notes: string) => Promise<void>;
-  
+
   // Set management
   addSet: (workoutExerciseId: number, setData: ExerciseSetCreate) => Promise<void>;
   updateSet: (workoutExerciseId: number, setId: number, setData: ExerciseSetUpdate) => Promise<void>;
   deleteSet: (workoutExerciseId: number, setId: number) => Promise<void>;
   completeSet: (workoutExerciseId: number, setId: number) => Promise<void>;
-  
+
   // Utility
   refreshActiveWorkout: () => Promise<void>;
   clearError: () => void;
-}
+};
 
 const ActiveWorkoutContext = createContext<ActiveWorkoutContextType | undefined>(undefined);
 
 export const useActiveWorkout = (): ActiveWorkoutContextType => {
   const context = useContext(ActiveWorkoutContext);
   if (!context) {
-    throw new Error('useActiveWorkout must be used within an ActiveWorkoutProvider');
+    throw new Error("useActiveWorkout must be used within an ActiveWorkoutProvider");
   }
   return context;
 };
 
-interface ActiveWorkoutProviderProps {
+type ActiveWorkoutProviderProps = {
   children: ReactNode;
-}
+};
 
-export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ children }) => {
+export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps): JSX.Element {
   const [activeWorkout, setActiveWorkout] = useState<Workout | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [workoutTimer, setWorkoutTimer] = useState(0);
   const [timerInterval, setTimerInterval] = useState<number | null>(null);
 
+  const loadActiveWorkout = useEffectEvent(async () => {
+    try {
+      setLoading(true);
+      const workout = await workoutService.getActiveWorkout();
+      if (workout) {
+        setActiveWorkout(workout);
+        calculateTimer(workout);
+      }
+    } catch (err) {
+      console.error("Failed to load active workout:", err);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  const startTimer = useEffectEvent(() => {
+    if (timerInterval) return;
+
+    const interval = setInterval(() => {
+      setWorkoutTimer(prev => prev + 1);
+    }, 1000);
+
+    setTimerInterval(interval);
+  });
+
+  const stopTimer = useEffectEvent(() => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      setTimerInterval(null);
+    }
+  });
+
   // Load active workout on mount
   useEffect(() => {
-    loadActiveWorkout();
+    void loadActiveWorkout();
   }, []);
 
   // Timer effect
@@ -73,23 +105,10 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       stopTimer();
     }
 
-    return () => stopTimer();
+    return () => {
+      stopTimer();
+    };
   }, [activeWorkout]);
-
-  const loadActiveWorkout = async () => {
-    try {
-      setLoading(true);
-      const workout = await workoutService.getActiveWorkout();
-      if (workout) {
-        setActiveWorkout(workout);
-        calculateTimer(workout);
-      }
-    } catch (err: any) {
-      console.error('Failed to load active workout:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const calculateTimer = (workout: Workout) => {
     if (workout.started_at) {
@@ -100,38 +119,25 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     }
   };
 
-  const startTimer = () => {
-    if (timerInterval) return;
-    
-    const interval = setInterval(() => {
-      setWorkoutTimer(prev => prev + 1);
-    }, 1000);
-    
-    setTimerInterval(interval);
-  };
-
-  const stopTimer = () => {
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      setTimerInterval(null);
-    }
-  };
-
-  const handleError = (err: any, defaultMessage: string) => {
+  const handleError = (err: unknown, defaultMessage: string) => {
+    const error = err as {
+      response?: { data?: { detail?: string | { msg?: string; message?: string }[] | Record<string, unknown> } };
+      message?: string
+    };
     let message = defaultMessage;
-    
-    if (err.response?.data?.detail) {
-      const detail = err.response.data.detail;
+
+    if (error.response?.data?.detail) {
+      const detail = error.response.data.detail;
       if (Array.isArray(detail)) {
         // Handle validation errors (422)
-        message = detail.map((error: any) => error.msg || error.message).join(', ');
-      } else if (typeof detail === 'string') {
+        message = detail.map((error) => error.msg?.length ? error.msg : error.message).join(", ");
+      } else if (typeof detail === "string") {
         message = detail;
       }
-    } else if (err.message) {
-      message = err.message;
+    } else if (error.message) {
+      message = error.message;
     }
-    
+
     setError(message);
     console.error(defaultMessage, err);
   };
@@ -143,8 +149,8 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       const workout = await workoutService.createWorkout(workoutData);
       setActiveWorkout(workout);
       setWorkoutTimer(0);
-    } catch (err: any) {
-      handleError(err, 'Failed to start workout');
+    } catch (err) {
+      handleError(err, "Failed to start workout");
       throw err;
     } finally {
       setLoading(false);
@@ -158,8 +164,8 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       const workout = await workoutService.createWorkoutFromTemplate(templateId, workoutData);
       setActiveWorkout(workout);
       setWorkoutTimer(0);
-    } catch (err: any) {
-      handleError(err, 'Failed to start workout from template');
+    } catch (err) {
+      handleError(err, "Failed to start workout from template");
       throw err;
     } finally {
       setLoading(false);
@@ -175,8 +181,8 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       await workoutService.completeWorkout(activeWorkout.id);
       setActiveWorkout(null);
       setWorkoutTimer(0);
-    } catch (err: any) {
-      handleError(err, 'Failed to complete workout');
+    } catch (err) {
+      handleError(err, "Failed to complete workout");
       throw err;
     } finally {
       setLoading(false);
@@ -192,9 +198,13 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       await workoutService.cancelWorkout(activeWorkout.id);
       setActiveWorkout(null);
       setWorkoutTimer(0);
-      stopTimer();
-    } catch (err: any) {
-      handleError(err, 'Failed to cancel workout');
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        setTimerInterval(null);
+      }
+    } catch (err) {
+      handleError(err, "Failed to cancel workout");
       throw err;
     } finally {
       setLoading(false);
@@ -207,32 +217,31 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     try {
       const updatedWorkout = await workoutService.updateWorkoutNotes(activeWorkout.id, notes);
       setActiveWorkout(updatedWorkout);
-    } catch (err: any) {
-      handleError(err, 'Failed to update workout notes');
+    } catch (err) {
+      handleError(err, "Failed to update workout notes");
       throw err;
     }
   };
 
   const addExerciseToWorkout = async (exerciseData: WorkoutExerciseCreate) => {
     if (!activeWorkout) {
-      throw new Error('No active workout found');
+      throw new Error("No active workout found");
     }
 
     try {
       setError(null);
       const workoutExercise = await workoutService.addExerciseToWorkout(activeWorkout.id, exerciseData);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
-          workout_exercises: [...(prev.workout_exercises || []), workoutExercise]
+          workout_exercises: [...(prev.workout_exercises ?? []), workoutExercise]
         };
       });
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || err.message || 'Failed to add exercise to workout';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+    } catch (err) {
+      handleError(err, "Failed to add exercise to workout");
+      throw err;
     }
   };
 
@@ -242,16 +251,16 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     try {
       setError(null);
       await workoutService.removeExerciseFromWorkout(activeWorkout.id, workoutExerciseId);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
-          workout_exercises: prev.workout_exercises?.filter(we => we.id !== workoutExerciseId) || []
+          workout_exercises: prev.workout_exercises?.filter(we => we.id !== workoutExerciseId) ?? []
         };
       });
-    } catch (err: any) {
-      handleError(err, 'Failed to remove exercise from workout');
+    } catch (err) {
+      handleError(err, "Failed to remove exercise from workout");
       throw err;
     }
   };
@@ -261,18 +270,18 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
 
     try {
       const updatedExercise = await workoutService.updateExerciseNotes(activeWorkout.id, workoutExerciseId, notes);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
           workout_exercises: prev.workout_exercises?.map(we =>
             we.id === workoutExerciseId ? updatedExercise : we
-          ) || []
+          ) ?? []
         };
       });
-    } catch (err: any) {
-      handleError(err, 'Failed to update exercise notes');
+    } catch (err) {
+      handleError(err, "Failed to update exercise notes");
       throw err;
     }
   };
@@ -283,20 +292,20 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     try {
       setError(null);
       const newSet = await workoutService.addSetToExercise(activeWorkout.id, workoutExerciseId, setData);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
           workout_exercises: prev.workout_exercises?.map(we =>
             we.id === workoutExerciseId
-              ? { ...we, sets: [...(we.sets || []), newSet] }
+              ? { ...we, sets: [...(we.sets ?? []), newSet] }
               : we
-          ) || []
+          ) ?? []
         };
       });
-    } catch (err: any) {
-      handleError(err, 'Failed to add set');
+    } catch (err) {
+      handleError(err, "Failed to add set");
       throw err;
     }
   };
@@ -307,7 +316,7 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     try {
       setError(null);
       const updatedSet = await workoutService.updateExerciseSet(activeWorkout.id, workoutExerciseId, setId, setData);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
@@ -315,17 +324,17 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
           workout_exercises: prev.workout_exercises?.map(we =>
             we.id === workoutExerciseId
               ? {
-                  ...we,
-                  sets: we.sets?.map(set =>
-                    set.id === setId ? updatedSet : set
-                  ) || []
-                }
+                ...we,
+                sets: we.sets?.map(set =>
+                  set.id === setId ? updatedSet : set
+                ) ?? []
+              }
               : we
-          ) || []
+          ) ?? []
         };
       });
-    } catch (err: any) {
-      handleError(err, 'Failed to update set');
+    } catch (err) {
+      handleError(err, "Failed to update set");
       throw err;
     }
   };
@@ -336,7 +345,7 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
     try {
       setError(null);
       await workoutService.deleteExerciseSet(activeWorkout.id, workoutExerciseId, setId);
-      
+
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
@@ -344,15 +353,15 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
           workout_exercises: prev.workout_exercises?.map(we =>
             we.id === workoutExerciseId
               ? {
-                  ...we,
-                  sets: we.sets?.filter(set => set.id !== setId) || []
-                }
+                ...we,
+                sets: we.sets?.filter(set => set.id !== setId) ?? []
+              }
               : we
-          ) || []
+          ) ?? []
         };
       });
-    } catch (err: any) {
-      handleError(err, 'Failed to delete set');
+    } catch (err) {
+      handleError(err, "Failed to delete set");
       throw err;
     }
   };
@@ -367,8 +376,8 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
         const updated = await workoutService.getWorkout(activeWorkout.id);
         setActiveWorkout(updated);
         calculateTimer(updated);
-      } catch (err: any) {
-        handleError(err, 'Failed to refresh workout');
+      } catch (err) {
+        handleError(err, "Failed to refresh workout");
       }
     }
   };
@@ -403,4 +412,4 @@ export const ActiveWorkoutProvider: React.FC<ActiveWorkoutProviderProps> = ({ ch
       {children}
     </ActiveWorkoutContext.Provider>
   );
-};
+}

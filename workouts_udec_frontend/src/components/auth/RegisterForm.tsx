@@ -1,35 +1,35 @@
-import React, { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-const RegisterForm: React.FC = () => {
+export default function RegisterForm(): JSX.Element {
   const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    full_name: '',
+    username: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    full_name: "",
   });
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return;
     }
 
@@ -44,14 +44,15 @@ const RegisterForm: React.FC = () => {
       });
       // If we reach here, either registration + auto-login succeeded, or just registration succeeded
       // Check if we're actually logged in
-      if (window.location.pathname !== '/dashboard') {
-        setSuccess('Account created successfully! Please sign in with your email and password.');
-        setTimeout(() => navigate('/login'), 2000);
+      if (window.location.pathname !== "/dashboard") {
+        setSuccess("Account created successfully! Please sign in with your email and password.");
+        setTimeout(() => navigate("/login"), 2000);
       } else {
-        navigate('/dashboard');
+        await navigate("/dashboard");
       }
-    } catch (error: any) {
-      setError(error.response?.data?.detail || 'Registration failed');
+    } catch (err) {
+      const error = err as { response?: { data?: { detail?: string } }; message?: string };
+      setError(error.response?.data?.detail ?? error.message ?? "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -65,7 +66,7 @@ const RegisterForm: React.FC = () => {
             Create your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
+            Or{" "}
             <Link
               to="/login"
               className="font-medium text-indigo-600 hover:text-indigo-500"
@@ -74,7 +75,7 @@ const RegisterForm: React.FC = () => {
             </Link>
           </p>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+        <form className="mt-8 space-y-6" onSubmit={(event) => void handleSubmit(event)}>
           <div className="space-y-4">
             <div>
               <label htmlFor="full_name" className="block text-sm font-medium text-gray-700">
@@ -84,13 +85,16 @@ const RegisterForm: React.FC = () => {
                 id="full_name"
                 name="full_name"
                 type="text"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className={
+                  "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 "
+                  + "focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                }
                 placeholder="John Doe"
                 value={formData.full_name}
                 onChange={handleChange}
               />
             </div>
-            
+
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700">
                 Username *
@@ -100,7 +104,10 @@ const RegisterForm: React.FC = () => {
                 name="username"
                 type="text"
                 required
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className={
+                  "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 "
+                  + "focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                }
                 placeholder="johndoe"
                 value={formData.username}
                 onChange={handleChange}
@@ -116,7 +123,10 @@ const RegisterForm: React.FC = () => {
                 name="email"
                 type="email"
                 required
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className={
+                  "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 "
+                  + "focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                }
                 placeholder="john@example.com"
                 value={formData.email}
                 onChange={handleChange}
@@ -132,7 +142,10 @@ const RegisterForm: React.FC = () => {
                 name="password"
                 type="password"
                 required
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className={
+                  "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 "
+                  + "focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                }
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
@@ -148,7 +161,10 @@ const RegisterForm: React.FC = () => {
                 name="confirmPassword"
                 type="password"
                 required
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className={
+                  "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 "
+                  + "focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                }
                 placeholder="••••••••"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -172,15 +188,17 @@ const RegisterForm: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={
+                "group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium "
+                + "rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 "
+                + "focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              }
             >
-              {loading ? 'Creating account...' : 'Create account'}
+              {loading ? "Creating account..." : "Create account"}
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
-
-export default RegisterForm;
+}

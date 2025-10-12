@@ -8,7 +8,7 @@ export const WorkoutStatus = {
 
 export type WorkoutStatus = typeof WorkoutStatus[keyof typeof WorkoutStatus];
 
-export interface Workout {
+export type Workout = {
   id: number;
   user_id: number;
   name?: string;
@@ -17,21 +17,21 @@ export interface Workout {
   notes?: string;
   template_id?: number;
   workout_exercises?: WorkoutExercise[];
-}
+};
 
-export interface WorkoutCreate {
+export type WorkoutCreate = {
   name?: string;
   template_id?: number;
   notes?: string;
-}
+};
 
-export interface WorkoutUpdate {
+export type WorkoutUpdate = {
   name?: string;
   notes?: string;
   completed_at?: string;
-}
+};
 
-export interface WorkoutExercise {
+export type WorkoutExercise = {
   id: number;
   workout_id: number;
   exercise_id: number;
@@ -39,20 +39,20 @@ export interface WorkoutExercise {
   order_index: number;
   notes?: string;
   sets?: ExerciseSet[];
-}
+};
 
-export interface WorkoutExerciseCreate {
+export type WorkoutExerciseCreate = {
   exercise_id: number;
   order_index: number;
   notes?: string;
-}
+};
 
-export interface WorkoutExerciseUpdate {
+export type WorkoutExerciseUpdate = {
   order_index?: number;
   notes?: string;
-}
+};
 
-export interface ExerciseSet {
+export type ExerciseSet = {
   id: number;
   workout_exercise_id: number;
   set_number: number;
@@ -64,9 +64,9 @@ export interface ExerciseSet {
   completed: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ExerciseSetCreate {
+export type ExerciseSetCreate = {
   set_number: number;
   reps?: number;
   weight?: number;
@@ -74,18 +74,18 @@ export interface ExerciseSetCreate {
   rest_duration?: number;
   notes?: string;
   completed?: boolean;
-}
+};
 
-export interface ExerciseSetUpdate {
+export type ExerciseSetUpdate = {
   reps?: number;
   weight?: number;
   duration?: number;
   rest_duration?: number;
   notes?: string;
   completed?: boolean;
-}
+};
 
-export interface WorkoutTemplate {
+export type WorkoutTemplate = {
   id: number;
   name: string;
   description?: string;
@@ -94,31 +94,31 @@ export interface WorkoutTemplate {
   created_at: string;
   updated_at: string;
   template_exercises?: WorkoutTemplateExercise[];
-}
+};
 
-export interface WorkoutTemplateExerciseCreate {
+export type WorkoutTemplateExerciseCreate = {
   exercise_id: number;
   order_index: number;
   suggested_sets?: number;
   suggested_reps?: number;
   suggested_weight?: number;
   suggested_duration?: number;
-}
+};
 
-export interface WorkoutTemplateCreate {
+export type WorkoutTemplateCreate = {
   name: string;
   description?: string;
   is_public?: boolean;
   exercises?: WorkoutTemplateExerciseCreate[];
-}
+};
 
-export interface WorkoutTemplateUpdate {
+export type WorkoutTemplateUpdate = {
   name?: string;
   description?: string;
   is_public?: boolean;
-}
+};
 
-export interface WorkoutTemplateExercise {
+export type WorkoutTemplateExercise = {
   id: number;
   template_id: number;
   exercise_id: number;
@@ -131,26 +131,17 @@ export interface WorkoutTemplateExercise {
   notes?: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface WorkoutTemplateExerciseCreate {
-  exercise_id: number;
-  order_index: number;
-  suggested_sets?: number;
-  suggested_reps?: number;
-  suggested_weight?: number;
-  suggested_duration?: number;
-}
-
-export interface WorkoutSummary {
+export type WorkoutSummary = {
   workout: Workout;
   total_exercises: number;
   total_sets: number;
   total_volume?: number;
   total_duration_minutes?: number;
-}
+};
 
-export interface ExerciseProgression {
+export type ExerciseProgression = {
   exercise: Exercise;
   sessions: {
     date: string;
@@ -164,4 +155,4 @@ export interface ExerciseProgression {
     max_duration?: number;
     max_volume?: number;
   };
-}
+};

@@ -1,64 +1,65 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
-import { authService } from '../../services/authService';
+import { type ChangeEvent, type FormEvent, type JSX, useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { authService } from "../../services/authService";
+import type { User } from "../../types/auth";
 
-const ProfileForm: React.FC = () => {
+export default function ProfileForm(): JSX.Element {
   const { user, setUser } = useAuth();
   const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    full_name: '',
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
+    username: "",
+    email: "",
+    full_name: "",
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState('');
-  const [error, setError] = useState('');
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (user) {
       setFormData({
-        username: user.username || '',
-        email: user.email || '',
-        full_name: user.full_name || '',
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
+        username: user.username,
+        email: user.email,
+        full_name: user.full_name ?? "",
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
       });
     }
   }, [user]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
     // Clear messages when user starts typing
-    if (success) setSuccess('');
-    if (error) setError('');
+    if (success) setSuccess("");
+    if (error) setError("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
     // Validate password fields if changing password
     if (formData.newPassword || formData.confirmPassword || formData.currentPassword) {
       if (!formData.currentPassword) {
-        setError('Current password is required to change password');
+        setError("Current password is required to change password");
         setLoading(false);
         return;
       }
       if (formData.newPassword !== formData.confirmPassword) {
-        setError('New passwords do not match');
+        setError("New passwords do not match");
         setLoading(false);
         return;
       }
       if (formData.newPassword.length < 6) {
-        setError('New password must be at least 6 characters');
+        setError("New password must be at least 6 characters");
         setLoading(false);
         return;
       }
@@ -69,14 +70,14 @@ const ProfileForm: React.FC = () => {
       if (formData.newPassword && formData.currentPassword) {
         const isCurrentPasswordValid = await authService.verifyPassword(formData.currentPassword);
         if (!isCurrentPasswordValid) {
-          setError('Current password is incorrect');
+          setError("Current password is incorrect");
           setLoading(false);
           return;
         }
       }
 
       // Prepare update data
-      const updateData: any = {
+      const updateData: Partial<User> & { password?: string } = {
         username: formData.username,
         email: formData.email,
         full_name: formData.full_name || undefined,
@@ -88,22 +89,23 @@ const ProfileForm: React.FC = () => {
       }
 
       const updatedUser = await authService.updateUser(updateData);
-      
+
       // Update user in auth context and localStorage
       setUser(updatedUser);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setSuccess('Profile updated successfully!');
-      
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setSuccess("Profile updated successfully!");
+
       // Clear password fields
       setFormData({
         ...formData,
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
       });
-      
-    } catch (error: any) {
-      setError(error.response?.data?.detail || 'Failed to update profile');
+
+    } catch (err) {
+      const error = err as { response?: { data?: { detail?: string } }; message?: string };
+      setError(error.response?.data?.detail ?? error.message ?? "Failed to update profile");
     } finally {
       setLoading(false);
     }
@@ -119,7 +121,7 @@ const ProfileForm: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-6">
+        <form onSubmit={(event) => void handleSubmit(event)} className="px-6 py-4 space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700">
@@ -130,7 +132,10 @@ const ProfileForm: React.FC = () => {
                 name="username"
                 id="username"
                 required
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                className={
+                  "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                  + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                }
                 value={formData.username}
                 onChange={handleChange}
               />
@@ -145,7 +150,10 @@ const ProfileForm: React.FC = () => {
                 name="email"
                 id="email"
                 required
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                className={
+                  "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                  + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                }
                 value={formData.email}
                 onChange={handleChange}
               />
@@ -160,7 +168,10 @@ const ProfileForm: React.FC = () => {
               type="text"
               name="full_name"
               id="full_name"
-              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+              className={
+                "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+              }
               value={formData.full_name}
               onChange={handleChange}
             />
@@ -177,7 +188,10 @@ const ProfileForm: React.FC = () => {
                   type="password"
                   name="currentPassword"
                   id="currentPassword"
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                  className={
+                    "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                    + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                  }
                   value={formData.currentPassword}
                   onChange={handleChange}
                 />
@@ -192,7 +206,10 @@ const ProfileForm: React.FC = () => {
                     type="password"
                     name="newPassword"
                     id="newPassword"
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                    className={
+                      "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                      + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                    }
                     value={formData.newPassword}
                     onChange={handleChange}
                   />
@@ -206,7 +223,10 @@ const ProfileForm: React.FC = () => {
                     type="password"
                     name="confirmPassword"
                     id="confirmPassword"
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                    className={
+                      "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
+                      + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
+                    }
                     value={formData.confirmPassword}
                     onChange={handleChange}
                   />
@@ -231,15 +251,17 @@ const ProfileForm: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={
+                "bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 "
+                + "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 "
+                + "disabled:cursor-not-allowed"
+              }
             >
-              {loading ? 'Updating...' : 'Update Profile'}
+              {loading ? "Updating..." : "Update Profile"}
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
-
-export default ProfileForm;
+}

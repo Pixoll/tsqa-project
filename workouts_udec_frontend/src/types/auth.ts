@@ -1,4 +1,4 @@
-export interface User {
+export type User = {
   id: number;
   email: string;
   username: string;
@@ -7,33 +7,33 @@ export interface User {
   is_admin: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface UserCreate {
+export type UserCreate = {
   email: string;
   username: string;
   password: string;
   full_name?: string;
-}
+};
 
-export interface UserUpdate {
+export type UserUpdate = {
   email?: string;
   username?: string;
   full_name?: string;
   password?: string;
-}
+};
 
-export interface LoginCredentials {
+export type LoginCredentials = {
   username: string;
   password: string;
-}
+};
 
-export interface Token {
+export type Token = {
   access_token: string;
   token_type: string;
-}
+};
 
-export interface AuthContextType {
+export type AuthContextType = {
   user: User | null;
   token: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -41,4 +41,4 @@ export interface AuthContextType {
   logout: () => void;
   setUser: (user: User) => void;
   loading: boolean;
-}
+};

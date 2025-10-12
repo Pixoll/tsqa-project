@@ -1,19 +1,19 @@
-import React, {useMemo, useState} from 'react';
-import {useExercises} from '../../hooks/useExercises';
-import ExerciseTable from './ExerciseTable';
-import ExerciseModal from './ExerciseModal';
-import ExerciseFilters from './ExerciseFilters';
-import type {Exercise, ExerciseCreate} from '../../types/exercise';
+import { type JSX, useMemo, useState } from "react";
+import { useExercises } from "../../hooks/useExercises";
+import ExerciseTable from "./ExerciseTable";
+import ExerciseModal from "./ExerciseModal";
+import ExerciseFilters from "./ExerciseFilters";
+import type { Exercise, ExerciseCreate } from "../../types/exercise";
 
-const ExerciseManagement: React.FC = () => {
+export default function ExerciseManagement(): JSX.Element {
   const { exercises, loading, createExercise, updateExercise, deleteExercise } = useExercises();
 
   // Filter states
-  const [searchTerm, setSearchTerm] = useState('');
-  const [exerciseTypeFilter, setExerciseTypeFilter] = useState('');
-  const [muscleGroupFilter, setMuscleGroupFilter] = useState('');
-  const [equipmentFilter, setEquipmentFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [exerciseTypeFilter, setExerciseTypeFilter] = useState("");
+  const [muscleGroupFilter, setMuscleGroupFilter] = useState("");
+  const [equipmentFilter, setEquipmentFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   // Modal states
   const [modalLoading, setModalLoading] = useState(false);
@@ -21,17 +21,21 @@ const ExerciseManagement: React.FC = () => {
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
 
   // Notification states
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const showSuccessMessage = (message: string) => {
     setSuccess(message);
-    setTimeout(() => setSuccess(''), 3000);
+    setTimeout(() => {
+      setSuccess("");
+    }, 3000);
   };
 
   const showErrorMessage = (message: string) => {
     setError(message);
-    setTimeout(() => setError(''), 3000);
+    setTimeout(() => {
+      setError("");
+    }, 3000);
   };
 
   const handleCreateExercise = () => {
@@ -46,19 +50,19 @@ const ExerciseManagement: React.FC = () => {
 
   const handleSaveExercise = async (exerciseData: ExerciseCreate | Partial<Exercise>) => {
     setModalLoading(true);
-    setError('');
+    setError("");
 
     try {
       if (editingExercise) {
         await updateExercise(editingExercise.id, exerciseData);
-        showSuccessMessage('Exercise updated successfully');
+        showSuccessMessage("Exercise updated successfully");
       } else {
         await createExercise(exerciseData as ExerciseCreate);
-        showSuccessMessage('Exercise created successfully');
+        showSuccessMessage("Exercise created successfully");
       }
       setShowModal(false);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save exercise';
+      const errorMessage = err instanceof Error ? err.message : "Failed to save exercise";
       showErrorMessage(errorMessage);
       throw err;
     } finally {
@@ -69,9 +73,9 @@ const ExerciseManagement: React.FC = () => {
   const handleDeleteExercise = async (exercise: Exercise) => {
     try {
       await deleteExercise(exercise.id);
-      showSuccessMessage('Exercise deleted successfully');
+      showSuccessMessage("Exercise deleted successfully");
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete exercise';
+      const errorMessage = err instanceof Error ? err.message : "Failed to delete exercise";
       showErrorMessage(errorMessage);
     }
   };
@@ -82,11 +86,11 @@ const ExerciseManagement: React.FC = () => {
   };
 
   const handleClearFilters = () => {
-    setSearchTerm('');
-    setExerciseTypeFilter('');
-    setMuscleGroupFilter('');
-    setEquipmentFilter('');
-    setStatusFilter('');
+    setSearchTerm("");
+    setExerciseTypeFilter("");
+    setMuscleGroupFilter("");
+    setEquipmentFilter("");
+    setStatusFilter("");
   };
 
   // Get unique values for filter dropdowns
@@ -113,11 +117,11 @@ const ExerciseManagement: React.FC = () => {
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
         const matchesSearch =
-          exercise.name.toLowerCase().includes(searchLower) ||
-          exercise.description?.toLowerCase().includes(searchLower) ||
-          exercise.muscle_group?.toLowerCase().includes(searchLower) ||
-          exercise.equipment?.toLowerCase().includes(searchLower) ||
-          exercise.instructions?.toLowerCase().includes(searchLower);
+          exercise.name.toLowerCase().includes(searchLower)
+          || !!exercise.description?.toLowerCase().includes(searchLower)
+          || !!exercise.muscle_group?.toLowerCase().includes(searchLower)
+          || !!exercise.equipment?.toLowerCase().includes(searchLower)
+          || !!exercise.instructions?.toLowerCase().includes(searchLower);
         if (!matchesSearch) return false;
       }
 
@@ -138,7 +142,7 @@ const ExerciseManagement: React.FC = () => {
 
       // Status filter
       if (statusFilter) {
-        const isActive = statusFilter === 'active';
+        const isActive = statusFilter === "active";
         if (exercise.is_active !== isActive) {
           return false;
         }
@@ -152,8 +156,8 @@ const ExerciseManagement: React.FC = () => {
   const stats = useMemo(() => ({
     total: filteredExercises.length,
     active: filteredExercises.filter(e => e.is_active).length,
-    weightBased: filteredExercises.filter(e => e.exercise_type === 'WEIGHT_BASED').length,
-    timeBased: filteredExercises.filter(e => e.exercise_type === 'TIME_BASED').length,
+    weightBased: filteredExercises.filter(e => e.exercise_type === "WEIGHT_BASED").length,
+    timeBased: filteredExercises.filter(e => e.exercise_type === "TIME_BASED").length,
   }), [filteredExercises]);
 
   return (
@@ -168,10 +172,14 @@ const ExerciseManagement: React.FC = () => {
         <div className="mt-4 sm:mt-0">
           <button
             onClick={handleCreateExercise}
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className={
+              "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium "
+              + "text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 "
+              + "focus:ring-offset-2"
+            }
           >
             <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
             </svg>
             Add Exercise
           </button>
@@ -235,21 +243,20 @@ const ExerciseManagement: React.FC = () => {
           <ExerciseTable
             exercises={filteredExercises}
             onEditExercise={handleEditExercise}
-            onDeleteExercise={handleDeleteExercise}
+            onDeleteExercise={(exercise) => void handleDeleteExercise(exercise)}
             loading={loading}
           />
         </div>
       </div>
 
-      <ExerciseModal
-        isOpen={showModal}
-        onClose={handleCloseModal}
-        onSave={handleSaveExercise}
-        exercise={editingExercise}
-        loading={modalLoading}
-      />
+      {showModal && (
+        <ExerciseModal
+          onClose={handleCloseModal}
+          onSave={handleSaveExercise}
+          exercise={editingExercise}
+          loading={modalLoading}
+        />
+      )}
     </div>
   );
-};
-
-export default ExerciseManagement;
+}

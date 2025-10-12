@@ -5,7 +5,7 @@ export const ExerciseType = {
 
 export type ExerciseType = typeof ExerciseType[keyof typeof ExerciseType];
 
-export interface Exercise {
+export type Exercise = {
   id: number;
   name: string;
   description?: string;
@@ -16,9 +16,9 @@ export interface Exercise {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ExerciseCreate {
+export type ExerciseCreate = {
   name: string;
   description?: string;
   exercise_type: ExerciseType;
@@ -26,9 +26,9 @@ export interface ExerciseCreate {
   equipment?: string;
   instructions?: string;
   is_active?: boolean;
-}
+};
 
-export interface ExerciseUpdate {
+export type ExerciseUpdate = {
   name?: string;
   description?: string;
   exercise_type?: ExerciseType;
@@ -36,4 +36,4 @@ export interface ExerciseUpdate {
   equipment?: string;
   instructions?: string;
   is_active?: boolean;
-}
+};

@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
-import type { Exercise } from '../../types/exercise';
+import { type JSX, useState } from "react";
+import type { Exercise } from "../../types/exercise";
 
-interface ExerciseTableProps {
+type ExerciseTableProps = {
   exercises: Exercise[];
   onEditExercise: (exercise: Exercise) => void;
   onDeleteExercise: (exercise: Exercise) => void;
   loading: boolean;
-}
+};
 
-const ExerciseTable: React.FC<ExerciseTableProps> = ({
+export default function ExerciseTable({
   exercises,
   onEditExercise,
   onDeleteExercise,
   loading
-}) => {
+}: ExerciseTableProps): JSX.Element {
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
 
   const handleDeleteClick = (exercise: Exercise) => {
@@ -29,11 +29,10 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
     return new Date(dateString).toLocaleDateString();
   };
 
-
   const getExerciseTypeColor = (type: string) => {
-    return type === 'WEIGHT_BASED' 
-      ? 'bg-blue-100 text-blue-800' 
-      : 'bg-green-100 text-green-800';
+    return type === "WEIGHT_BASED"
+      ? "bg-blue-100 text-blue-800"
+      : "bg-green-100 text-green-800";
   };
 
   if (loading) {
@@ -42,7 +41,7 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
         <div className="animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
           <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
+            {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="h-4 bg-gray-200 rounded"></div>
             ))}
           </div>
@@ -59,7 +58,7 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
           Manage exercise database and exercise types
         </p>
       </div>
-      
+
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -102,26 +101,29 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap w-24">
                   <span
-                    className={`inline-flex px-1 py-1 text-xs font-semibold rounded-full ${getExerciseTypeColor(exercise.exercise_type)}`}
+                    className={
+                      "inline-flex px-1 py-1 text-xs font-semibold rounded-full "
+                      + getExerciseTypeColor(exercise.exercise_type)
+                    }
                   >
-                    {exercise.exercise_type === 'WEIGHT_BASED' ? 'Weight' : 'Time'}
+                    {exercise.exercise_type === "WEIGHT_BASED" ? "Weight" : "Time"}
                   </span>
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 w-20 truncate">
-                  {exercise.muscle_group || '-'}
+                  {exercise.muscle_group?.length ? exercise.muscle_group : "-"}
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 w-20 truncate">
-                  {exercise.equipment || '-'}
+                  {exercise.equipment?.length ? exercise.equipment : "-"}
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap w-16">
                   <span
                     className={`inline-flex px-1 py-1 text-xs font-semibold rounded-full ${
                       exercise.is_active
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-800"
                     }`}
                   >
-                    {exercise.is_active ? 'Active' : 'Inactive'}
+                    {exercise.is_active ? "Active" : "Inactive"}
                   </span>
                 </td>
                 <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-500 w-20">
@@ -132,14 +134,21 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
                     {deleteConfirm === exercise.id ? (
                       <>
                         <button
-                          onClick={() => handleDeleteClick(exercise)}
+                          onClick={() => {
+                            handleDeleteClick(exercise);
+                          }}
                           className="bg-red-600 text-white hover:bg-red-700 px-3 py-1 rounded text-sm flex-shrink-0"
                         >
                           Confirm
                         </button>
                         <button
-                          onClick={() => setDeleteConfirm(null)}
-                          className="text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            setDeleteConfirm(null);
+                          }}
+                          className={
+                            "text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1 rounded "
+                            + "text-sm flex-shrink-0"
+                          }
                         >
                           Cancel
                         </button>
@@ -147,14 +156,24 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
                     ) : (
                       <>
                         <button
-                          onClick={() => onEditExercise(exercise)}
-                          className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            onEditExercise(exercise);
+                          }}
+                          className={
+                            "text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded"
+                            + " text-sm flex-shrink-0"
+                          }
                         >
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDeleteClick(exercise)}
-                          className="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded text-sm flex-shrink-0"
+                          onClick={() => {
+                            handleDeleteClick(exercise);
+                          }}
+                          className={
+                            "text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1 rounded text-sm"
+                            + " flex-shrink-0"
+                          }
                         >
                           Delete
                         </button>
@@ -167,12 +186,20 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
           </tbody>
         </table>
       </div>
-      
+
       {exercises.length === 0 && (
         <div className="text-center py-12">
           <div className="text-gray-500">
             <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d={
+                  "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0"
+                  + " 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                }
+              />
             </svg>
             <p className="text-sm">No exercises found</p>
             <p className="text-xs text-gray-400 mt-1">Create your first exercise to get started</p>
@@ -181,6 +208,4 @@ const ExerciseTable: React.FC<ExerciseTableProps> = ({
       )}
     </div>
   );
-};
-
-export default ExerciseTable;
+}

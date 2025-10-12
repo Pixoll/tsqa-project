@@ -1,17 +1,17 @@
-import React, { useState, useMemo } from 'react';
-import { useUsers } from '../../hooks/useUsers';
-import UserTable from './UserTable';
-import UserModal from './UserModal';
-import UserFilters from './UserFilters';
-import type { User, UserCreate } from '../../types/auth';
+import { useState, useMemo, type JSX } from "react";
+import { useUsers } from "../../hooks/useUsers";
+import UserTable from "./UserTable";
+import UserModal from "./UserModal";
+import UserFilters from "./UserFilters";
+import type { User, UserCreate } from "../../types/auth";
 
-const AdminDashboard: React.FC = () => {
+export default function AdminDashboard(): JSX.Element {
   const { users, loading, createUser, updateUser, deleteUser } = useUsers();
 
   // Filter states
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [roleFilter, setRoleFilter] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
 
   // Modal states
   const [modalLoading, setModalLoading] = useState(false);
@@ -19,17 +19,21 @@ const AdminDashboard: React.FC = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
   // Notification states
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const showSuccessMessage = (message: string) => {
     setSuccess(message);
-    setTimeout(() => setSuccess(''), 3000);
+    setTimeout(() => {
+      setSuccess("");
+    }, 3000);
   };
 
   const showErrorMessage = (message: string) => {
     setError(message);
-    setTimeout(() => setError(''), 3000);
+    setTimeout(() => {
+      setError("");
+    }, 3000);
   };
 
   const handleCreateUser = () => {
@@ -44,19 +48,19 @@ const AdminDashboard: React.FC = () => {
 
   const handleSaveUser = async (userData: UserCreate | Partial<User>) => {
     setModalLoading(true);
-    setError('');
+    setError("");
 
     try {
       if (editingUser) {
         await updateUser(editingUser.id, userData);
-        showSuccessMessage('User updated successfully');
+        showSuccessMessage("User updated successfully");
       } else {
         await createUser(userData as UserCreate);
-        showSuccessMessage('User created successfully');
+        showSuccessMessage("User created successfully");
       }
       setShowModal(false);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save user';
+      const errorMessage = err instanceof Error ? err.message : "Failed to save user";
       showErrorMessage(errorMessage);
     } finally {
       setModalLoading(false);
@@ -66,9 +70,9 @@ const AdminDashboard: React.FC = () => {
   const handleDeleteUser = async (user: User) => {
     try {
       await deleteUser(user.id);
-      showSuccessMessage('User deleted successfully');
+      showSuccessMessage("User deleted successfully");
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete user';
+      const errorMessage = err instanceof Error ? err.message : "Failed to delete user";
       showErrorMessage(errorMessage);
     }
   };
@@ -79,9 +83,9 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleClearFilters = () => {
-    setSearchTerm('');
-    setStatusFilter('');
-    setRoleFilter('');
+    setSearchTerm("");
+    setStatusFilter("");
+    setRoleFilter("");
   };
 
   // Filter users based on current filters
@@ -99,7 +103,7 @@ const AdminDashboard: React.FC = () => {
 
       // Status filter
       if (statusFilter) {
-        const isActive = statusFilter === 'active';
+        const isActive = statusFilter === "active";
         if (user.is_active !== isActive) {
           return false;
         }
@@ -107,7 +111,7 @@ const AdminDashboard: React.FC = () => {
 
       // Role filter
       if (roleFilter) {
-        const isAdmin = roleFilter === 'admin';
+        const isAdmin = roleFilter === "admin";
         if (user.is_admin !== isAdmin) {
           return false;
         }
@@ -136,10 +140,14 @@ const AdminDashboard: React.FC = () => {
         <div className="mt-4 sm:mt-0">
           <button
             onClick={handleCreateUser}
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className={
+              "inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium "
+              + "text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 "
+              + "focus:ring-indigo-500 focus:ring-offset-2"
+            }
           >
             <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
             </svg>
             Add User
           </button>
@@ -193,21 +201,20 @@ const AdminDashboard: React.FC = () => {
           <UserTable
             users={filteredUsers}
             onEditUser={handleEditUser}
-            onDeleteUser={handleDeleteUser}
+            onDeleteUser={(user) => void handleDeleteUser(user)}
             loading={loading}
           />
         </div>
       </div>
 
-      <UserModal
-        isOpen={showModal}
-        onClose={handleCloseModal}
-        onSave={handleSaveUser}
-        user={editingUser}
-        loading={modalLoading}
-      />
+      {showModal && (
+        <UserModal
+          onClose={handleCloseModal}
+          onSave={handleSaveUser}
+          user={editingUser}
+          loading={modalLoading}
+        />
+      )}
     </div>
   );
-};
-
-export default AdminDashboard;
+}
