@@ -100,3 +100,40 @@ En conclusión, autoflake es muy relevante para cualquier proyecto Python y espe
 Su integración en flujos de CI/CD puede mejorar la calidad del código de forma continua y automática.
 
 ---
+
+# Análisis Estático Backend - Herramienta: Pylint
+
+## Presentación de Pylint
+
+Pylint es una herramienta de para Python que evalúa la calidad del código, detectando errores, malas prácticas, problemas de diseño y posibles defectos lógicos.
+Además, genera una puntuación general (de 0 a 10) que refleja la calidad global del código según las convenciones de Python.
+
+## Resultados de Pylint
+
+Para realizar el análisis, se ejecutó el siguiente comando desde la raíz del proyecto:
+`pylint app/ > static_analysis/first_reports/pylint_report.txt`.
+
+C0114 / C0115 / C0116: Falta de docstrings en módulos, clases y funciones.(150+ llamadas)
+
+C0301 / C0303 / C0304: Problemas de formato (líneas largas, espacios en blanco, fin de archivo).(100+ llamadas)
+
+W0613: Argumentos no utilizados en algunas funciones.(20 llamadas)
+
+W0707: Uso de raise sin contexto (raise ... from ...).(5 llamadas)
+
+R0913: Funciones con demasiados parámetros o ramas lógicas (alta complejidad ciclomática).(2 llamadas)
+
+C0415: Importaciones dentro de funciones.(11 llamadas)
+
+Puntuación general: 5.45/10
+
+Esto indica una base de código sólida, aunque hay que mejorar documentación, formato y simplificación de algunas funciones.
+
+## Retrospectiva sobre el uso de Pylint
+
+El análisis con Pylint resultó especialmente útil para detectar inconsistencias en estilo y prácticas de codificación.
+Las observaciones más frecuentes (docstrings faltantes y formato) no afectan el funcionamiento del sistema.
+
+Como limitación, Pylint puede generar advertencias excesivas o no críticas, por lo que es importante configurar el archivo .pylintrc según las necesidades del proyecto
+
+En conclusión, Pylint es una herramienta esencial para mantener la calidad del código Python. Su integración en procesos de desarrollo continuo permite detectar problemas temprano y fomentar buenas prácticas de ingeniería de software.
