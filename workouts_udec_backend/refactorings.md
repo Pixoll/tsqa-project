@@ -99,3 +99,37 @@ También se puede utilizar la herramienta autopep8 para aplicar correcciones aut
 
 ### Ventaja
 El código queda visualmente más limpio y fácil de mantener, además de cumplir con las normas de estilo recomendadas para proyectos Python.
+
+---
+
+## Refactorización 3: Reducción de parámetros en funciones complejas
+
+### Contexto
+Pylint detectó advertencias R0913 y W0613 en funciones relacionadas con la creación y actualización de entidades con demasiados parámetros o parametros no utilisados.
+
+### Motivo
+Las funciones con demasiados parámetros son difíciles de mantener, probar y extender. Además, suelen indicar la falta de encapsulación de datos o la necesidad de utilizar objetos o esquemas.
+
+### Solución
+Se modifican las funciones para reducir el número de argumentos y en los casos donde se pasaban múltiples parámetros relacionados cambiar para recibir un objeto o esquema en lugar de múltiples parámetros individuales.
+
+### Ventaja
+Se mejora la mantenibilidad, claridad y escalabilidad del código, reduciendo el número de argumentos y facilitando las pruebas unitarias.
+
+---
+
+## Refactorización 4: Reubicación de imports fuera de bloques de ejecución
+
+### Contexto
+Pylint identifico advertencias del tipo C0415 de módulos donde las importaciones se encontraban dentro de funciones o condicionales
+
+### Motivo
+Las importaciones dentro de bloques o funciones pueden dificultar la lectura y generar errores circulares o de dependencia si se ejecutan en contextos inesperados.
+
+### Solución
+Se reubican las sentencias import al inicio del archivo, siguiendo las convenciones de Python.
+
+### Ventaja
+El código ahora tiene un flujo más claro, facilita la lectura y evita posibles problemas de importación cíclica o sobrecarga en tiempo de ejecución.
+
+---
