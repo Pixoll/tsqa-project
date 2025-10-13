@@ -1,6 +1,6 @@
+import { exerciseService } from "@/services/exerciseService";
+import type { Exercise, ExerciseCreate } from "@/types/exercise";
 import { useCallback, useEffect, useState } from "react";
-import { exerciseService } from "../services/exerciseService";
-import type { Exercise, ExerciseCreate } from "../types/exercise";
 
 type UseExercisesReturn = {
   exercises: Exercise[];

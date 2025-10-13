@@ -1,4 +1,3 @@
-import { AxiosError } from "axios";
 import type {
   ExerciseProgression,
   ExerciseSet,
@@ -16,7 +15,8 @@ import type {
   WorkoutTemplateExerciseCreate,
   WorkoutTemplateUpdate,
   WorkoutUpdate,
-} from "../types/workout";
+} from "@/types/workout";
+import { AxiosError } from "axios";
 import { api } from "./api";
 
 export const workoutService = {

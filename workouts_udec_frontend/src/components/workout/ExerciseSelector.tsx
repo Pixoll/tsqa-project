@@ -1,8 +1,12 @@
+import Check from "@/assets/check.svg";
+import Exit from "@/assets/exit.svg";
+import Paper from "@/assets/paper.svg";
+import Plus from "@/assets/plus.svg";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
+import { useExercises } from "@/hooks/useExercises";
+import type { Exercise } from "@/types/exercise";
+import { ExerciseType } from "@/types/exercise";
 import { type JSX, useMemo, useState } from "react";
-import { useActiveWorkout } from "../../context/ActiveWorkoutContext";
-import { useExercises } from "../../hooks/useExercises";
-import type { Exercise } from "../../types/exercise";
-import { ExerciseType } from "../../types/exercise";
 
 type ExerciseSelectorProps = {
   isOpen: boolean;
@@ -110,9 +114,7 @@ export default function ExerciseSelector({ isOpen, onClose }: ExerciseSelectorPr
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600"
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            <Exit className="h-6 w-6"/>
           </button>
         </div>
 
@@ -195,17 +197,7 @@ export default function ExerciseSelector({ isOpen, onClose }: ExerciseSelectorPr
             </div>
           ) : filteredExercises.length === 0 ? (
             <div className="text-center py-8">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={
-                    "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 "
-                    + "01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  }
-                />
-              </svg>
+              <Paper className="mx-auto h-12 w-12 text-gray-400"/>
               <h3 className="mt-4 text-lg font-medium text-gray-900">No exercises found</h3>
               <p className="mt-2 text-gray-600">Try adjusting your search or filter criteria.</p>
             </div>
@@ -257,9 +249,7 @@ export default function ExerciseSelector({ isOpen, onClose }: ExerciseSelectorPr
                               + "text-green-800"
                             }
                           >
-                            <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
-                            </svg>
+                            <Check className="h-4 w-4 mr-1"/>
                             Added
                           </span>
                         ) : (
@@ -276,14 +266,7 @@ export default function ExerciseSelector({ isOpen, onClose }: ExerciseSelectorPr
                             {isAdding ? (
                               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                             ) : (
-                              <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                                />
-                              </svg>
+                              <Plus className="h-4 w-4 mr-2"/>
                             )}
                             Add
                           </button>

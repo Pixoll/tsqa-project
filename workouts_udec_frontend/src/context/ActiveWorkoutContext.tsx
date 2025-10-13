@@ -1,13 +1,12 @@
-import { type JSX, type ReactNode, useEffectEvent } from "react";
-import { createContext, useContext, useEffect, useState } from "react";
-import { workoutService } from "../services/workoutService";
+import { workoutService } from "@/services/workoutService";
 import type {
   ExerciseSetCreate,
   ExerciseSetUpdate,
   Workout,
   WorkoutCreate,
   WorkoutExerciseCreate,
-} from "../types/workout";
+} from "@/types/workout";
+import { createContext, type JSX, type ReactNode, useContext, useEffect, useEffectEvent, useState } from "react";
 
 type ActiveWorkoutContextType = {
   // State

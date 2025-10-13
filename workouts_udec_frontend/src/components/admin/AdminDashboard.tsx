@@ -1,9 +1,10 @@
-import { useState, useMemo, type JSX } from "react";
-import { useUsers } from "../../hooks/useUsers";
-import UserTable from "./UserTable";
-import UserModal from "./UserModal";
+import Plus from "@/assets/plus.svg";
+import { useUsers } from "@/hooks/useUsers";
+import type { User, UserCreate } from "@/types/auth";
+import { type JSX, useMemo, useState } from "react";
 import UserFilters from "./UserFilters";
-import type { User, UserCreate } from "../../types/auth";
+import UserModal from "./UserModal";
+import UserTable from "./UserTable";
 
 export default function AdminDashboard(): JSX.Element {
   const { users, loading, createUser, updateUser, deleteUser } = useUsers();
@@ -146,9 +147,7 @@ export default function AdminDashboard(): JSX.Element {
               + "focus:ring-indigo-500 focus:ring-offset-2"
             }
           >
-            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-            </svg>
+            <Plus className="h-4 w-4 mr-2"/>
             Add User
           </button>
         </div>

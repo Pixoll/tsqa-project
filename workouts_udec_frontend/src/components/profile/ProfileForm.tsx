@@ -1,7 +1,7 @@
+import { useAuth } from "@/context/AuthContext";
+import { authService } from "@/services/authService";
+import type { User } from "@/types/auth";
 import { type ChangeEvent, type FormEvent, type JSX, useEffect, useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { authService } from "../../services/authService";
-import type { User } from "../../types/auth";
 
 export default function ProfileForm(): JSX.Element {
   const { user, setUser } = useAuth();

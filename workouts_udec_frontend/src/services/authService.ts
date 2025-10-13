@@ -1,4 +1,4 @@
-import type { LoginCredentials, Token, User, UserCreate } from "../types/auth";
+import type { LoginCredentials, Token, User, UserCreate } from "@/types/auth";
 import { api } from "./api";
 
 export const authService = {

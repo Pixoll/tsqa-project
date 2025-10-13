@@ -1,13 +1,19 @@
+import ArrowDown from "@/assets/arrow-down.svg";
+import ArrowUp from "@/assets/arrow-up.svg";
+import Exit from "@/assets/exit.svg";
+import Files from "@/assets/files.svg";
+import Plus from "@/assets/plus.svg";
+import Trash from "@/assets/trash.svg";
+import { useExercises } from "@/hooks/useExercises";
+import { workoutTemplateService } from "@/services/workoutService";
+import type { Exercise } from "@/types/exercise";
 import { type FormEvent, type JSX, useEffect, useState } from "react";
-import { useExercises } from "../../hooks/useExercises";
-import { workoutTemplateService } from "../../services/workoutService";
-import type { Exercise } from "../../types/exercise";
 import type {
   WorkoutTemplate,
   WorkoutTemplateCreate,
   WorkoutTemplateExercise,
   WorkoutTemplateUpdate,
-} from "../../types/workout";
+} from "@/types/workout";
 
 type WorkoutTemplateModalProps = {
   isOpen: boolean;
@@ -220,9 +226,7 @@ export default function WorkoutTemplateModal({
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600"
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            <Exit className="h-6 w-6"/>
           </button>
         </div>
 
@@ -323,26 +327,14 @@ export default function WorkoutTemplateModal({
                   + "focus:ring-indigo-500 focus:ring-offset-2"
                 }
               >
-                <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                </svg>
+                <Plus className="h-4 w-4 mr-2"/>
                 Add Exercise
               </button>
             </div>
 
             {templateExercises.length === 0 ? (
               <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d={
-                      "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 "
-                      + "11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                    }
-                  />
-                </svg>
+                <Files className="mx-auto h-12 w-12 text-gray-400"/>
                 <h3 className="mt-4 text-lg font-medium text-gray-900">No exercises yet</h3>
                 <p className="mt-2 text-gray-600">Add exercises to create a complete workout template</p>
               </div>
@@ -374,9 +366,7 @@ export default function WorkoutTemplateModal({
                             }
                             title="Move up"
                           >
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7"/>
-                            </svg>
+                            <ArrowUp className="h-4 w-4"/>
                           </button>
                           <button
                             type="button"
@@ -389,9 +379,7 @@ export default function WorkoutTemplateModal({
                             }
                             title="Move down"
                           >
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
-                            </svg>
+                            <ArrowDown className="h-4 w-4"/>
                           </button>
                           <button
                             type="button"
@@ -399,17 +387,7 @@ export default function WorkoutTemplateModal({
                             className="p-1 text-gray-400 hover:text-red-600"
                             title="Remove exercise"
                           >
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d={
-                                  "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 "
-                                  + "4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                }
-                              />
-                            </svg>
+                            <Trash className="h-4 w-4"/>
                           </button>
                         </div>
                       </div>
@@ -565,9 +543,7 @@ export default function WorkoutTemplateModal({
                   }}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
+                  <Exit className="h-5 w-5"/>
                 </button>
               </div>
 

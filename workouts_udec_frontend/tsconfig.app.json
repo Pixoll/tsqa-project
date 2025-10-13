@@ -8,6 +8,11 @@
       "DOM",
       "DOM.Iterable",
     ],
+    "paths": {
+      "@/*": [
+        "./src/*",
+      ],
+    },
     "module": "ESNext",
     "skipLibCheck": true,
     /* Bundler mode */

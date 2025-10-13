@@ -1,10 +1,14 @@
+import Clipboard from "@/assets/clipboard.svg";
+import Exit from "@/assets/exit.svg";
+import Lightning from "@/assets/lightning.svg";
+import Stats from "@/assets/stats.svg";
+import Layout from "@/components/ui/Layout";
+import StartWorkoutModal from "@/components/workout/StartWorkoutModal";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
+import { workoutService } from "@/services/workoutService";
+import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Layout from "../components/ui/Layout";
-import StartWorkoutModal from "../components/workout/StartWorkoutModal";
-import { useActiveWorkout } from "../context/ActiveWorkoutContext";
-import { workoutService } from "../services/workoutService";
-import type { WorkoutTemplate } from "../types/workout";
 
 export default function WorkoutsPage(): JSX.Element {
   const { activeWorkout, workoutTimer, startWorkoutFromTemplate } = useActiveWorkout();
@@ -127,9 +131,7 @@ export default function WorkoutsPage(): JSX.Element {
                   + "focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                 }
               >
-                <svg className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
+                <Lightning className="h-6 w-6 mr-2"/>
                 Start Empty Workout
               </button>
             )}
@@ -142,18 +144,7 @@ export default function WorkoutsPage(): JSX.Element {
                 + "focus:ring-indigo-500 focus:ring-offset-2"
               }
             >
-              <svg className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={
-                    "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 "
-                    + "2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 "
-                    + "01-2-2z"
-                  }
-                />
-              </svg>
+              <Stats className="h-6 w-6 mr-2"/>
               View Workout History
             </button>
           </div>
@@ -169,17 +160,7 @@ export default function WorkoutsPage(): JSX.Element {
             </div>
           ) : templates.length === 0 ? (
             <div className="text-center py-12">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={
-                    "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9"
-                    + " 5a2 2 0 012-2h2a2 2 0 012 2"
-                  }
-                />
-              </svg>
+              <Clipboard className="mx-auto h-12 w-12 text-gray-400"/>
               <h3 className="mt-4 text-lg font-medium text-gray-900">No templates available</h3>
               <p className="mt-2 text-gray-600">
                 Check back later for curated workout templates, or start with an empty workout.
@@ -264,9 +245,7 @@ export default function WorkoutsPage(): JSX.Element {
                   }}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                  </svg>
+                  <Exit className="h-6 w-6"/>
                 </button>
               </div>
 

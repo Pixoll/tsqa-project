@@ -1,9 +1,10 @@
+import Plus from "@/assets/plus.svg";
+import { useExercises } from "@/hooks/useExercises";
+import type { Exercise, ExerciseCreate } from "@/types/exercise";
 import { type JSX, useMemo, useState } from "react";
-import { useExercises } from "../../hooks/useExercises";
-import ExerciseTable from "./ExerciseTable";
-import ExerciseModal from "./ExerciseModal";
 import ExerciseFilters from "./ExerciseFilters";
-import type { Exercise, ExerciseCreate } from "../../types/exercise";
+import ExerciseModal from "./ExerciseModal";
+import ExerciseTable from "./ExerciseTable";
 
 export default function ExerciseManagement(): JSX.Element {
   const { exercises, loading, createExercise, updateExercise, deleteExercise } = useExercises();
@@ -178,9 +179,7 @@ export default function ExerciseManagement(): JSX.Element {
               + "focus:ring-offset-2"
             }
           >
-            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-            </svg>
+            <Plus className="h-4 w-4 mr-2"/>
             Add Exercise
           </button>
         </div>

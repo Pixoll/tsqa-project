@@ -1,8 +1,8 @@
+import AdminDashboard from "@/components/admin/AdminDashboard";
+import ExerciseManagement from "@/components/admin/ExerciseManagement";
+import WorkoutTemplateManagement from "@/components/admin/WorkoutTemplateManagement";
+import Layout from "@/components/ui/Layout";
 import { type JSX, useState } from "react";
-import AdminDashboard from "../components/admin/AdminDashboard";
-import ExerciseManagement from "../components/admin/ExerciseManagement";
-import WorkoutTemplateManagement from "../components/admin/WorkoutTemplateManagement";
-import Layout from "../components/ui/Layout";
 
 export default function AdminPage(): JSX.Element {
   const [activeTab, setActiveTab] = useState<"users" | "exercises" | "templates">("users");

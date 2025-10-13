@@ -1,7 +1,15 @@
+import ArrowRight from "@/assets/arrow-right.svg";
+import Calendar from "@/assets/calendar.svg";
+import Clipboard from "@/assets/clipboard.svg";
+import Clock from "@/assets/clock.svg";
+import Exit from "@/assets/exit.svg";
+import Files from "@/assets/files.svg";
+import Stats from "@/assets/stats.svg";
+import TrendingUp from "@/assets/trending-up.svg";
+import Layout from "@/components/ui/Layout";
+import { workoutService } from "@/services/workoutService";
+import type { Workout } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
-import Layout from "../components/ui/Layout";
-import { workoutService } from "../services/workoutService";
-import type { Workout } from "../types/workout";
 
 export default function HistoryPage(): JSX.Element {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -266,17 +274,7 @@ export default function HistoryPage(): JSX.Element {
             </div>
           ) : filteredWorkouts.length === 0 ? (
             <div className="text-center py-12 px-6">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={
-                    "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9"
-                    + " 5a2 2 0 012-2h2a2 2 0 012 2"
-                  }
-                />
-              </svg>
+              <Clipboard className="mx-auto h-12 w-12 text-gray-400"/>
               <h3 className="mt-4 text-lg font-medium text-gray-900">
                 {searchTerm || dateFilter !== "all" ? "No workouts found" : "No workouts yet"}
               </h3>
@@ -317,70 +315,28 @@ export default function HistoryPage(): JSX.Element {
 
                       <div className="flex items-center space-x-6 text-sm text-gray-600">
                         <span className="flex items-center">
-                          <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                            />
-                          </svg>
+                          <Calendar className="h-4 w-4 mr-1"/>
                           {formatDate(workout.started_at)}
                         </span>
 
                         <span className="flex items-center">
-                          <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                            />
-                          </svg>
+                          <Clock className="h-4 w-4 mr-1"/>
                           {formatDuration(workout.started_at, workout.completed_at)}
                         </span>
 
                         <span className="flex items-center">
-                          <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d={
-                                "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 "
-                                + "00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                              }
-                            />
-                          </svg>
+                          <Files className="h-4 w-4 mr-1"/>
                           {workout.workout_exercises?.length ?? 0} exercises
                         </span>
 
                         <span className="flex items-center">
-                          <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d={
-                                "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 "
-                                + "012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 "
-                                + "2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                              }
-                            />
-                          </svg>
+                          <Stats className="h-4 w-4 mr-1"/>
                           {getTotalSets(workout)} sets
                         </span>
 
                         {getTotalVolume(workout) > 0 && (
                           <span className="flex items-center">
-                            <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                              />
-                            </svg>
+                            <TrendingUp className="h-4 w-4 mr-1"/>
                             {Math.round(getTotalVolume(workout))} kg volume
                           </span>
                         )}
@@ -394,9 +350,7 @@ export default function HistoryPage(): JSX.Element {
                     </div>
 
                     <div className="ml-4">
-                      <svg className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/>
-                      </svg>
+                      <ArrowRight className="h-5 w-5 text-gray-400"/>
                     </div>
                   </div>
                 </button>
@@ -426,9 +380,7 @@ export default function HistoryPage(): JSX.Element {
                     }}
                     className="text-gray-400 hover:text-gray-600"
                   >
-                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
+                    <Exit className="h-6 w-6"/>
                   </button>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import type { Exercise, ExerciseCreate, ExerciseUpdate } from "../types/exercise";
+import type { Exercise, ExerciseCreate, ExerciseUpdate } from "@/types/exercise";
 import { api } from "./api";
 
 export const exerciseService = {

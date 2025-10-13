@@ -1,7 +1,7 @@
+import { authService } from "@/services/authService";
+import type { AuthContextType, LoginCredentials, User, UserCreate } from "@/types/auth";
 import type { ReactNode } from "react";
 import { createContext, type JSX, useContext, useEffect, useState } from "react";
-import { authService } from "../services/authService";
-import type { AuthContextType, LoginCredentials, User, UserCreate } from "../types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

@@ -1,7 +1,9 @@
+import Check from "@/assets/check.svg";
+import Trash from "@/assets/trash.svg";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
+import { ExerciseType } from "@/types/exercise";
+import type { ExerciseSet, ExerciseSetUpdate } from "@/types/workout";
 import { type ChangeEvent, type JSX, useState } from "react";
-import { useActiveWorkout } from "../../context/ActiveWorkoutContext";
-import { ExerciseType } from "../../types/exercise";
-import type { ExerciseSet, ExerciseSetUpdate } from "../../types/workout";
 
 type SetTrackerProps = {
   set: ExerciseSet;
@@ -288,9 +290,7 @@ export default function SetTracker({ set, workoutExerciseId, exerciseType }: Set
                 className="p-1 text-green-600 hover:text-green-800 hover:bg-green-100 rounded"
                 title="Complete set"
               >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
-                </svg>
+                <Check className="h-4 w-4"/>
               </button>
             ) : (
               <span className="text-green-600 text-sm font-medium">✓ Done</span>
@@ -301,17 +301,7 @@ export default function SetTracker({ set, workoutExerciseId, exerciseType }: Set
               className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100 rounded"
               title="Delete set"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={
-                    "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 "
-                    + "00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  }
-                />
-              </svg>
+              <Trash className="h-4 w-4"/>
             </button>
           </div>
         </div>

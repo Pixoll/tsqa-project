@@ -1,6 +1,13 @@
+import Clipboard from "@/assets/clipboard.svg";
+import Files from "@/assets/files.svg";
+import NotePen from "@/assets/note-pen.svg";
+import Plus from "@/assets/plus.svg";
+import Refresh from "@/assets/refresh.svg";
+import Search from "@/assets/search.svg";
+import Trash from "@/assets/trash.svg";
+import { workoutTemplateService } from "@/services/workoutService";
+import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
-import { workoutTemplateService } from "../../services/workoutService";
-import type { WorkoutTemplate } from "../../types/workout";
 import WorkoutTemplateModal from "./WorkoutTemplateModal";
 
 export default function WorkoutTemplateManagement(): JSX.Element {
@@ -99,17 +106,7 @@ export default function WorkoutTemplateManagement(): JSX.Element {
               + "focus:ring-offset-2 disabled:opacity-50"
             }
           >
-            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d={
-                  "M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 "
-                  + "01-15.357-2m15.357 2H15"
-                }
-              />
-            </svg>
+            <Refresh className="h-4 w-4 mr-2"/>
             Refresh
           </button>
           <button
@@ -120,9 +117,7 @@ export default function WorkoutTemplateManagement(): JSX.Element {
               + "focus:ring-offset-2"
             }
           >
-            <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-            </svg>
+            <Plus className="h-4 w-4 mr-2"/>
             Create Template
           </button>
         </div>
@@ -132,14 +127,7 @@ export default function WorkoutTemplateManagement(): JSX.Element {
       <div className="max-w-md">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
+            <Search className="h-5 w-5 text-gray-400"/>
           </div>
           <input
             type="text"
@@ -167,17 +155,7 @@ export default function WorkoutTemplateManagement(): JSX.Element {
       {/* Templates Grid */}
       {filteredTemplates.length === 0 ? (
         <div className="text-center py-12">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d={
-                "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2"
-                + " 2 0 012-2h2a2 2 0 012 2"
-              }
-            />
-          </svg>
+          <Clipboard className="mx-auto h-12 w-12 text-gray-400"/>
           <h3 className="mt-4 text-lg font-medium text-gray-900">
             {searchTerm ? "No templates found" : "No templates yet"}
           </h3>
@@ -227,51 +205,21 @@ export default function WorkoutTemplateManagement(): JSX.Element {
                     className="p-1 text-gray-400 hover:text-indigo-600"
                     title="Edit template"
                   >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d={
-                          "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 "
-                          + "2.828L11.828 15H9v-2.828l8.586-8.586z"
-                        }
-                      />
-                    </svg>
+                    <NotePen className="h-4 w-4"/>
                   </button>
                   <button
                     onClick={() => void handleDeleteTemplate(template.id)}
                     className="p-1 text-gray-400 hover:text-red-600"
                     title="Delete template"
                   >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d={
-                          "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0"
-                          + " 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        }
-                      />
-                    </svg>
+                    <Trash className="h-4 w-4"/>
                   </button>
                 </div>
               </div>
 
               <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
                 <div className="flex items-center">
-                  <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d={
-                        "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 "
-                        + "11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                      }
-                    />
-                  </svg>
+                  <Files className="h-4 w-4 mr-1"/>
                   {template.template_exercises?.length ?? 0} exercises
                 </div>
 

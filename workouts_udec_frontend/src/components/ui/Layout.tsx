@@ -1,5 +1,5 @@
+import { useAuth } from "@/context/AuthContext";
 import type { JSX, ReactNode } from "react";
-import { useAuth } from "../../context/AuthContext";
 import { Link, useLocation } from "react-router-dom";
 
 type LayoutProps = {

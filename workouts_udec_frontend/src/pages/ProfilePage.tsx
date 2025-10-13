@@ -1,6 +1,6 @@
+import ProfileForm from "@/components/profile/ProfileForm";
+import Layout from "@/components/ui/Layout";
 import type { JSX } from "react";
-import ProfileForm from "../components/profile/ProfileForm";
-import Layout from "../components/ui/Layout";
 
 export default function ProfilePage(): JSX.Element {
   return (

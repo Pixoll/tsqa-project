@@ -1,5 +1,5 @@
+import { config } from "@/config";
 import axios, { type AxiosError } from "axios";
-import { config } from "../config";
 
 const API_BASE_URL = config.apiBaseUrl;
 

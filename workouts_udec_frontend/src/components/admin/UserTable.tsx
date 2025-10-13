@@ -1,6 +1,6 @@
+import { useAuth } from "@/context/AuthContext";
+import type { User } from "@/types/auth";
 import { type JSX, useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import type { User } from "../../types/auth";
 
 type UserTableProps = {
   users: User[];

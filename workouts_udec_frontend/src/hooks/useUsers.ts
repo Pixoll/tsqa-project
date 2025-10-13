@@ -1,6 +1,6 @@
+import { adminService } from "@/services/adminService";
+import type { User, UserCreate } from "@/types/auth";
 import { useCallback, useEffect, useState } from "react";
-import { adminService } from "../services/adminService.ts";
-import type { User, UserCreate } from "../types/auth.ts";
 
 type UseUsersReturn = {
   users: User[];

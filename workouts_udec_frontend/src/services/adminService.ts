@@ -1,4 +1,4 @@
-import type { User, UserCreate, UserUpdate } from "../types/auth";
+import type { User, UserCreate, UserUpdate } from "@/types/auth";
 import { api } from "./api";
 
 export const adminService = {

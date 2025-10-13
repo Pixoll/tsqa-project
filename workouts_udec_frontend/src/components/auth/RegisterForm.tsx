@@ -1,6 +1,6 @@
+import { useAuth } from "@/context/AuthContext";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
 
 export default function RegisterForm(): JSX.Element {
   const [formData, setFormData] = useState({

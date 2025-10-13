@@ -1,7 +1,8 @@
+import Exit from "@/assets/exit.svg";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
+import { workoutService } from "@/services/workoutService";
+import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
-import { useActiveWorkout } from "../../context/ActiveWorkoutContext";
-import { workoutService } from "../../services/workoutService";
-import type { WorkoutTemplate } from "../../types/workout";
 
 type StartWorkoutModalProps = {
   isOpen: boolean;
@@ -75,9 +76,7 @@ export default function StartWorkoutModal({
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600"
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-            </svg>
+            <Exit className="h-6 w-6"/>
           </button>
         </div>
 

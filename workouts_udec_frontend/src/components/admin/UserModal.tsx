@@ -1,6 +1,6 @@
+import { useAuth } from "@/context/AuthContext";
+import type { User, UserCreate } from "@/types/auth";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import type { User, UserCreate } from "../../types/auth";
 
 type FormUser = UserCreate & {
   is_active: boolean;

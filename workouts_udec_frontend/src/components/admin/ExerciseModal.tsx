@@ -1,5 +1,5 @@
+import type { Exercise, ExerciseCreate } from "@/types/exercise";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
-import type { Exercise, ExerciseCreate } from "../../types/exercise";
 
 type FormExercise = Omit<Exercise, "id" | "created_at" | "updated_at">;
 

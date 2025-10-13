@@ -1,10 +1,16 @@
+import Check from "@/assets/check.svg";
+import Clock from "@/assets/clock.svg";
+import Exit from "@/assets/exit.svg";
+import Files from "@/assets/files.svg";
+import Lightning from "@/assets/lightning.svg";
+import Plus from "@/assets/plus.svg";
+import Layout from "@/components/ui/Layout";
+import ExerciseSelector from "@/components/workout/ExerciseSelector";
+import StartWorkoutModal from "@/components/workout/StartWorkoutModal";
+import WorkoutExerciseCard from "@/components/workout/WorkoutExerciseCard";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
 import { type JSX, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Layout from "../components/ui/Layout";
-import ExerciseSelector from "../components/workout/ExerciseSelector";
-import StartWorkoutModal from "../components/workout/StartWorkoutModal";
-import WorkoutExerciseCard from "../components/workout/WorkoutExerciseCard";
-import { useActiveWorkout } from "../context/ActiveWorkoutContext";
 
 export default function WorkoutPage(): JSX.Element {
   const {
@@ -79,9 +85,7 @@ export default function WorkoutPage(): JSX.Element {
               onClick={clearError}
               className="text-red-400 hover:text-red-600"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <Exit className="h-4 w-4"/>
             </button>
           </div>
         )}
@@ -90,9 +94,7 @@ export default function WorkoutPage(): JSX.Element {
           // No active workout - show start options
           <div className="text-center py-12">
             <div className="max-w-md mx-auto">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/>
-              </svg>
+              <Lightning className="mx-auto h-12 w-12 text-gray-400"/>
               <h2 className="mt-4 text-xl font-medium text-gray-900">Ready to start your workout?</h2>
               <p className="mt-2 text-gray-600">
                 Begin a new workout session to track your exercises, sets, and progress.
@@ -108,9 +110,7 @@ export default function WorkoutPage(): JSX.Element {
                     + "focus:ring-indigo-500 focus:ring-offset-2"
                   }
                 >
-                  <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                  </svg>
+                  <Plus className="h-5 w-5 mr-2"/>
                   Start Workout
                 </button>
               </div>
@@ -127,14 +127,7 @@ export default function WorkoutPage(): JSX.Element {
                     {activeWorkout.name?.length ? activeWorkout.name : "Current Workout"}
                   </h1>
                   <div className="mt-2 flex items-center text-sm text-gray-600">
-                    <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
+                    <Clock className="h-4 w-4 mr-1"/>
                     <span className="font-mono text-lg text-indigo-600">{formatTimer(workoutTimer)}</span>
                   </div>
                 </div>
@@ -149,14 +142,7 @@ export default function WorkoutPage(): JSX.Element {
                       + "focus:ring-indigo-500 focus:ring-offset-2"
                     }
                   >
-                    <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                      />
-                    </svg>
+                    <Plus className="h-4 w-4 mr-2"/>
                     Add Exercise
                   </button>
                   <button
@@ -169,9 +155,7 @@ export default function WorkoutPage(): JSX.Element {
                       + "focus:ring-green-500 focus:ring-offset-2"
                     }
                   >
-                    <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
-                    </svg>
+                    <Check className="h-4 w-4 mr-2"/>
                     Complete
                   </button>
                   <button
@@ -182,9 +166,7 @@ export default function WorkoutPage(): JSX.Element {
                       + "focus:ring-red-500 focus:ring-offset-2"
                     }
                   >
-                    <svg className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
+                    <Exit className="h-4 w-4 mr-2"/>
                     Cancel
                   </button>
                 </div>
@@ -204,22 +186,7 @@ export default function WorkoutPage(): JSX.Element {
                   ))
               ) : (
                 <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                  <svg
-                    className="mx-auto h-12 w-12 text-gray-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d={
-                        "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 "
-                        + "11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                      }
-                    />
-                  </svg>
+                  <Files className="mx-auto h-12 w-12 text-gray-400"/>
                   <h3 className="mt-4 text-lg font-medium text-gray-900">No exercises yet</h3>
                   <p className="mt-2 text-gray-600">Add exercises to your workout to start tracking your sets.</p>
                   <button
