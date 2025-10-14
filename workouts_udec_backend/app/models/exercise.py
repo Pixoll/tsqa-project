@@ -1,16 +1,22 @@
-from sqlalchemy import Column, Integer, String, Boolean, Text, Enum
+"""Modelo de datos para representar ejercicios y sus tipos en el sistema."""
+
+from sqlalchemy import Column, Integer, String, Boolean, Text, Enum, DateTime
 from sqlalchemy.sql import func
-from sqlalchemy import DateTime
 import enum
+
 from app.db.base_class import Base
 
+
 class ExerciseType(enum.Enum):
+    """Enumeración de tipos de ejercicios disponibles."""
     WEIGHT_BASED = "WEIGHT_BASED"
     TIME_BASED = "TIME_BASED"
 
+
 class Exercise(Base):
+    """Modelo que representa un ejercicio físico dentro del sistema."""
     __tablename__ = "exercises"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False, index=True)
     description = Column(Text, nullable=True)

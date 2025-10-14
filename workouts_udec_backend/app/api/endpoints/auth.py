@@ -12,6 +12,7 @@ from app.schemas.user import Token
 
 router = APIRouter()
 
+
 @router.post("/login", response_model=Token)
 def login_access_token(
     db: Session = Depends(dependencies.get_db), form_data: OAuth2PasswordRequestForm = Depends()
@@ -29,7 +30,8 @@ def login_access_token(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Inactive user"
         )
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token_expires = timedelta(
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
         "access_token": security.create_access_token(
             user_obj.id, expires_delta=access_token_expires
