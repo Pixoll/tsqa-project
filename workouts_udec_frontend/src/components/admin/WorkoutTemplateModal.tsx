@@ -1,3 +1,4 @@
+import api, { type Exercise, type WorkoutTemplate, type WorkoutTemplateExercise, } from "@/api";
 import ArrowDown from "@/assets/arrow-down.svg";
 import ArrowUp from "@/assets/arrow-up.svg";
 import Exit from "@/assets/exit.svg";
@@ -5,15 +6,7 @@ import Files from "@/assets/files.svg";
 import Plus from "@/assets/plus.svg";
 import Trash from "@/assets/trash.svg";
 import { useExercises } from "@/hooks/useExercises";
-import { workoutTemplateService } from "@/services/workoutService";
-import type { Exercise } from "@/types/exercise";
 import { type FormEvent, type JSX, useEffect, useState } from "react";
-import type {
-  WorkoutTemplate,
-  WorkoutTemplateCreate,
-  WorkoutTemplateExercise,
-  WorkoutTemplateUpdate,
-} from "@/types/workout";
 
 type WorkoutTemplateModalProps = {
   isOpen: boolean;
@@ -74,27 +67,48 @@ export default function WorkoutTemplateModal({
       let savedTemplate: WorkoutTemplate;
 
       if (template) {
-        const updateData: WorkoutTemplateUpdate = {
-          name: name.trim(),
-          description: description.trim() || undefined,
-          is_public: isPublic
-        };
-        savedTemplate = await workoutTemplateService.updateWorkoutTemplate(template.id, updateData);
+        const result = await api.updateWorkoutTemplateApiAdminWorkoutTemplatesTemplateIdPut({
+          path: {
+            template_id: template.id,
+          },
+          body: {
+            name: name.trim(),
+            description: description.trim() || undefined,
+            is_public: isPublic
+          },
+        });
+
+        if (!result.data) {
+          setError(api.parseError(result.error, "Failed to save template"));
+          setLoading(false);
+          return;
+        }
+
+        savedTemplate = result.data;
       } else {
-        const createData: WorkoutTemplateCreate = {
-          name: name.trim(),
-          description: description.trim() || undefined,
-          is_public: isPublic,
-          exercises: templateExercises.map(te => ({
-            exercise_id: te.exercise_id,
-            order_index: te.order_index,
-            suggested_sets: te.suggested_sets ?? undefined,
-            suggested_reps: te.suggested_reps ?? undefined,
-            suggested_weight: te.suggested_weight ?? undefined,
-            suggested_duration: te.suggested_duration ?? undefined
-          }))
-        };
-        savedTemplate = await workoutTemplateService.createWorkoutTemplate(createData);
+        const result = await api.createWorkoutTemplateApiAdminWorkoutTemplatesPost({
+          body: {
+            name: name.trim(),
+            description: description.trim() || undefined,
+            is_public: isPublic,
+            exercises: templateExercises.map(te => ({
+              exercise_id: te.exercise_id,
+              order_index: te.order_index,
+              suggested_sets: te.suggested_sets ?? undefined,
+              suggested_reps: te.suggested_reps ?? undefined,
+              suggested_weight: te.suggested_weight ?? undefined,
+              suggested_duration: te.suggested_duration ?? undefined
+            }))
+          },
+        });
+
+        if (!result.data) {
+          setError(api.parseError(result.error, "Failed to save template"));
+          setLoading(false);
+          return;
+        }
+
+        savedTemplate = result.data;
       }
 
       onSave(savedTemplate);
@@ -107,43 +121,7 @@ export default function WorkoutTemplateModal({
   };
 
   const handleAddExercise = async (exercise: Exercise) => {
-    if (template) {
-      // For existing templates, use API call
-      try {
-        const exerciseData = {
-          exercise_id: exercise.id,
-          order_index: templateExercises.length + 1,
-          suggested_sets: 3,
-          suggested_reps: exercise.exercise_type === "WEIGHT_BASED" ? 10 : undefined,
-          suggested_weight: exercise.exercise_type === "WEIGHT_BASED" ? 20 : undefined,
-          suggested_duration: exercise.exercise_type === "TIME_BASED" ? 30 : undefined
-        };
-
-        const newTemplateExercise = await workoutTemplateService.addExerciseToTemplate(template.id, exerciseData);
-
-        // Create the full object with exercise data
-        const fullExercise: WorkoutTemplateExercise = {
-          id: newTemplateExercise.id,
-          template_id: newTemplateExercise.template_id,
-          exercise_id: newTemplateExercise.exercise_id,
-          exercise: exercise,
-          order_index: newTemplateExercise.order_index,
-          suggested_sets: newTemplateExercise.suggested_sets,
-          suggested_reps: newTemplateExercise.suggested_reps,
-          suggested_weight: newTemplateExercise.suggested_weight,
-          suggested_duration: newTemplateExercise.suggested_duration,
-          notes: newTemplateExercise.notes ?? "",
-          created_at: newTemplateExercise.created_at || new Date().toISOString(),
-          updated_at: newTemplateExercise.updated_at || new Date().toISOString()
-        };
-
-        setTemplateExercises([...templateExercises, fullExercise]);
-        setShowExerciseSelector(false);
-      } catch (err) {
-        console.error("Failed to add exercise to template:", err);
-        setError("Failed to add exercise to template");
-      }
-    } else {
+    if (!template) {
       // For new templates, add to local state
       const newExercise: WorkoutTemplateExercise = {
         id: Date.now(),
@@ -161,23 +139,82 @@ export default function WorkoutTemplateModal({
 
       setTemplateExercises([...templateExercises, newExercise]);
       setShowExerciseSelector(false);
+      return;
+    }
+
+    // For existing templates, use API call
+    try {
+      const result = await api.addExerciseToTemplateApiAdminWorkoutTemplatesTemplateIdExercisesPost({
+        path: {
+          template_id: template.id,
+        },
+        body: {
+          exercise_id: exercise.id,
+          order_index: templateExercises.length + 1,
+          suggested_sets: 3,
+          suggested_reps: exercise.exercise_type === "WEIGHT_BASED" ? 10 : undefined,
+          suggested_weight: exercise.exercise_type === "WEIGHT_BASED" ? 20 : undefined,
+          suggested_duration: exercise.exercise_type === "TIME_BASED" ? 30 : undefined
+        },
+      });
+
+      if (!result.data) {
+        console.error("Failed to add exercise to template:", result.error);
+        setError("Failed to add exercise to template");
+        return;
+      }
+
+      // Create the full object with exercise data
+      const fullExercise: WorkoutTemplateExercise = {
+        id: result.data.id,
+        template_id: result.data.template_id,
+        exercise_id: result.data.exercise_id,
+        exercise: exercise,
+        order_index: result.data.order_index,
+        suggested_sets: result.data.suggested_sets,
+        suggested_reps: result.data.suggested_reps,
+        suggested_weight: result.data.suggested_weight,
+        suggested_duration: result.data.suggested_duration,
+        notes: result.data.notes ?? "",
+        created_at: result.data.created_at || new Date().toISOString(),
+        updated_at: result.data.updated_at ?? new Date().toISOString()
+      };
+
+      setTemplateExercises([...templateExercises, fullExercise]);
+      setShowExerciseSelector(false);
+    } catch (err) {
+      console.error("Failed to add exercise to template:", err);
+      setError("Failed to add exercise to template");
     }
   };
 
   const handleRemoveExercise = async (exerciseId: number) => {
-    if (template) {
-      // For existing templates, use API call
-      try {
-        await workoutTemplateService.removeExerciseFromTemplate(template.id, exerciseId);
-        setTemplateExercises(templateExercises.filter(te => te.id !== exerciseId));
-      } catch (err) {
-        console.error("Failed to remove exercise from template:", err);
-        setError("Failed to remove exercise from template");
-      }
-    } else {
+    if (!template) {
       // For new templates, just remove from local state
       setTemplateExercises(templateExercises.filter(te => te.id !== exerciseId));
+      return;
     }
+
+    // For existing templates, use API call
+    try {
+      const result = await api.removeExerciseFromTemplateApiAdminWorkoutTemplatesTemplateIdExercisesExerciseIdDelete({
+        path: {
+          template_id: template.id,
+          exercise_id: exerciseId,
+        },
+      });
+
+      if (result.error) {
+        console.error("Failed to remove exercise from template:", result.error);
+        setError("Failed to remove exercise from template");
+      } else {
+        setTemplateExercises(templateExercises.filter(te => te.id !== exerciseId));
+      }
+    } catch (err) {
+      console.error("Failed to remove exercise from template:", err);
+      setError("Failed to remove exercise from template");
+    }
+
   };
 
   const handleUpdateExercise = (exerciseId: number, updates: Partial<WorkoutTemplateExercise>) => {

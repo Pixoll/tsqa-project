@@ -5,6 +5,8 @@ type AppConfig = {
   debugMode: boolean;
   isDevelopment: boolean;
   isProduction: boolean;
+  tokenStorageKey: string;
+  userStorageKey: string;
 };
 
 const getEnvVar = (key: string, defaultValue?: string): string => {
@@ -33,6 +35,8 @@ export const config: AppConfig = {
   debugMode: getBooleanEnvVar("VITE_DEBUG_MODE", false),
   isDevelopment: import.meta.env.DEV,
   isProduction: import.meta.env.PROD,
+  tokenStorageKey: "token",
+  userStorageKey: "user",
 };
 
 // Log configuration in development mode

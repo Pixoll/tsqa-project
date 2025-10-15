@@ -1,5 +1,5 @@
+import type { User } from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import type { User } from "@/types/auth";
 import { type JSX, useState } from "react";
 
 type UserTableProps = {

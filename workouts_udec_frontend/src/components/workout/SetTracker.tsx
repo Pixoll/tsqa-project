@@ -1,8 +1,7 @@
+import { type ExerciseSet, type ExerciseSetUpdate, ExerciseType } from "@/api";
 import Check from "@/assets/check.svg";
 import Trash from "@/assets/trash.svg";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
-import { ExerciseType } from "@/types/exercise";
-import type { ExerciseSet, ExerciseSetUpdate } from "@/types/workout";
 import { type ChangeEvent, type JSX, useState } from "react";
 
 type SetTrackerProps = {

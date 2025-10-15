@@ -1,13 +1,13 @@
+import type { User, UserCreate } from "@/api";
 import Plus from "@/assets/plus.svg";
 import { useUsers } from "@/hooks/useUsers";
-import type { User, UserCreate } from "@/types/auth";
 import { type JSX, useMemo, useState } from "react";
 import UserFilters from "./UserFilters";
 import UserModal from "./UserModal";
 import UserTable from "./UserTable";
 
 export default function AdminDashboard(): JSX.Element {
-  const { users, loading, createUser, updateUser, deleteUser } = useUsers();
+  const { users, loading, loadError, createUser, updateUser, deleteUser } = useUsers();
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState("");
@@ -47,19 +47,30 @@ export default function AdminDashboard(): JSX.Element {
     setShowModal(true);
   };
 
-  const handleSaveUser = async (userData: UserCreate | Partial<User>) => {
+  const handleSaveUser = async (userData: UserCreate) => {
     setModalLoading(true);
     setError("");
 
     try {
       if (editingUser) {
-        await updateUser(editingUser.id, userData);
-        showSuccessMessage("User updated successfully");
+        const result = await updateUser(editingUser.id, userData);
+
+        if (result.ok) {
+          showSuccessMessage("User updated successfully");
+          setShowModal(false);
+        } else {
+          showErrorMessage(result.error ?? "Failed to save user");
+        }
       } else {
-        await createUser(userData as UserCreate);
-        showSuccessMessage("User created successfully");
+        const result = await createUser(userData);
+
+        if (result.ok) {
+          showSuccessMessage("User created successfully");
+          setShowModal(false);
+        } else {
+          showErrorMessage(result.error ?? "Failed to save user");
+        }
       }
-      setShowModal(false);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to save user";
       showErrorMessage(errorMessage);
@@ -70,8 +81,13 @@ export default function AdminDashboard(): JSX.Element {
 
   const handleDeleteUser = async (user: User) => {
     try {
-      await deleteUser(user.id);
-      showSuccessMessage("User deleted successfully");
+      const result = await deleteUser(user.id);
+
+      if (result.ok) {
+        showSuccessMessage("User deleted successfully");
+      } else {
+        showErrorMessage(result.error ?? "Failed to delete user");
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to delete user";
       showErrorMessage(errorMessage);
@@ -96,9 +112,9 @@ export default function AdminDashboard(): JSX.Element {
       if (searchTerm) {
         const searchLower = searchTerm.toLowerCase();
         const matchesSearch =
-          user.username.toLowerCase().includes(searchLower) ||
-          user.email.toLowerCase().includes(searchLower) ||
-          user.full_name?.toLowerCase().includes(searchLower);
+          user.username.toLowerCase().includes(searchLower)
+          || user.email.toLowerCase().includes(searchLower)
+          || user.full_name?.toLowerCase().includes(searchLower);
         if (!matchesSearch) return false;
       }
 
@@ -153,9 +169,9 @@ export default function AdminDashboard(): JSX.Element {
         </div>
       </div>
 
-      {error && (
+      {(loadError || error) && (
         <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded">
-          {error}
+          {loadError || error}
         </div>
       )}
 

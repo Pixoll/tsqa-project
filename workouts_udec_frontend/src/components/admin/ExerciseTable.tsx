@@ -1,5 +1,5 @@
+import type { Exercise } from "@/api";
 import Trash from "@/assets/trash.svg";
-import type { Exercise } from "@/types/exercise";
 import { type JSX, useState } from "react";
 
 type ExerciseTableProps = {

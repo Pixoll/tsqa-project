@@ -1,11 +1,9 @@
+import { ExerciseType, type WorkoutExercise } from "@/api";
 import Flask from "@/assets/flask.svg";
 import NotePen from "@/assets/note-pen.svg";
 import Person from "@/assets/person.svg";
 import Plus from "@/assets/plus.svg";
-import Trash from "@/assets/trash.svg";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
-import { ExerciseType } from "@/types/exercise";
-import type { WorkoutExercise } from "@/types/workout";
 import { type JSX, useState } from "react";
 import SetTracker from "./SetTracker";
 
@@ -16,16 +14,12 @@ type WorkoutExerciseCardProps = {
 };
 
 export default function WorkoutExerciseCard({ workoutExercise }: WorkoutExerciseCardProps): JSX.Element {
-  const {
-    removeExerciseFromWorkout,
-    addSet,
-    updateExerciseNotes
-  } = useActiveWorkout();
+  const { addSet, updateExerciseNotes } = useActiveWorkout();
 
   const [showNotes, setShowNotes] = useState(false);
   const [notes, setNotes] = useState(workoutExercise.notes ?? "");
   const [isAddingSet, setIsAddingSet] = useState(false);
-  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
+  // const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
   const { exercise, sets = [] } = workoutExercise;
 
@@ -72,14 +66,14 @@ export default function WorkoutExerciseCard({ workoutExercise }: WorkoutExercise
     }
   };
 
-  const handleRemoveExercise = async () => {
-    try {
-      await removeExerciseFromWorkout(workoutExercise.id);
-      setShowRemoveConfirm(false);
-    } catch (error) {
-      console.error("Failed to remove exercise:", error);
-    }
-  };
+  // const handleRemoveExercise = async () => {
+  //   try {
+  //     await removeExerciseFromWorkout(workoutExercise.id);
+  //     setShowRemoveConfirm(false);
+  //   } catch (error) {
+  //     console.error("Failed to remove exercise:", error);
+  //   }
+  // };
 
   const formatSetSummary = () => {
     if (totalSets === 0) return "No sets yet";
@@ -142,15 +136,15 @@ export default function WorkoutExerciseCard({ workoutExercise }: WorkoutExercise
             <NotePen className="h-4 w-4"/>
           </button>
 
-          <button
-            onClick={() => {
-              setShowRemoveConfirm(true);
-            }}
-            className="p-2 rounded-md text-red-500 hover:text-red-700 hover:bg-red-100"
-            title="Remove exercise"
-          >
-            <Trash className="h-4 w-4"/>
-          </button>
+          {/*<button*/}
+          {/*  onClick={() => {*/}
+          {/*    setShowRemoveConfirm(true);*/}
+          {/*  }}*/}
+          {/*  className="p-2 rounded-md text-red-500 hover:text-red-700 hover:bg-red-100"*/}
+          {/*  title="Remove exercise"*/}
+          {/*>*/}
+          {/*  <Trash className="h-4 w-4"/>*/}
+          {/*</button>*/}
         </div>
       </div>
 
@@ -265,8 +259,9 @@ export default function WorkoutExerciseCard({ workoutExercise }: WorkoutExercise
         )}
       </div>
 
+      {/* TODO endpoint doesnt exist */}
       {/* Remove Exercise Confirmation */}
-      {showRemoveConfirm && (
+      {/* showRemoveConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Remove Exercise?</h3>
@@ -297,7 +292,7 @@ export default function WorkoutExerciseCard({ workoutExercise }: WorkoutExercise
             </div>
           </div>
         </div>
-      )}
+      ) */}
     </div>
   );
 }

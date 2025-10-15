@@ -1,6 +1,6 @@
+import type { Exercise, ExerciseCreate } from "@/api";
 import Plus from "@/assets/plus.svg";
 import { useExercises } from "@/hooks/useExercises";
-import type { Exercise, ExerciseCreate } from "@/types/exercise";
 import { type JSX, useMemo, useState } from "react";
 import ExerciseFilters from "./ExerciseFilters";
 import ExerciseModal from "./ExerciseModal";
@@ -49,7 +49,7 @@ export default function ExerciseManagement(): JSX.Element {
     setShowModal(true);
   };
 
-  const handleSaveExercise = async (exerciseData: ExerciseCreate | Partial<Exercise>) => {
+  const handleSaveExercise = async (exerciseData: ExerciseCreate) => {
     setModalLoading(true);
     setError("");
 
@@ -58,7 +58,7 @@ export default function ExerciseManagement(): JSX.Element {
         await updateExercise(editingExercise.id, exerciseData);
         showSuccessMessage("Exercise updated successfully");
       } else {
-        await createExercise(exerciseData as ExerciseCreate);
+        await createExercise(exerciseData);
         showSuccessMessage("Exercise created successfully");
       }
       setShowModal(false);

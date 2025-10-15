@@ -9,7 +9,14 @@ import globals from "globals";
 import tsEslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist"]),
+  globalIgnores([
+    "dist",
+    "src/api/client",
+    "src/api/core",
+    "src/api/client.gen.ts",
+    "src/api/sdk.gen.ts",
+    "src/api/types.gen.ts",
+  ]),
   js.configs.recommended,
   tsEslint.configs.strictTypeChecked,
   {

@@ -1,3 +1,4 @@
+import api, { type Workout } from "@/api";
 import Clipboard from "@/assets/clipboard.svg";
 import Gear from "@/assets/gear.svg";
 import Lightning from "@/assets/lightning.svg";
@@ -6,8 +7,6 @@ import Layout from "@/components/ui/Layout";
 import StartWorkoutModal from "@/components/workout/StartWorkoutModal";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
 import { useAuth } from "@/context/AuthContext";
-import { workoutService } from "@/services/workoutService";
-import type { Workout } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -29,31 +28,40 @@ export default function DashboardPage(): JSX.Element {
   }, []);
 
   const loadDashboardData = async () => {
+    setLoading(true);
+
     try {
-      setLoading(true);
-
-      // Load recent workouts
-      const recent = await workoutService.getWorkoutHistory(0, 5);
-      setRecentWorkouts(recent);
-
-      // Calculate stats
-      const allWorkouts = await workoutService.getWorkoutHistory(0, 1000);
-      const now = new Date();
-      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-
-      const thisWeekWorkouts = allWorkouts.filter(workout =>
-        new Date(workout.started_at) >= weekAgo
-      );
-
-      const totalExercises = allWorkouts.reduce((sum, workout) =>
-        sum + (workout.workout_exercises?.length ?? 0), 0
-      );
-
-      setWorkoutStats({
-        totalWorkouts: allWorkouts.length,
-        thisWeekWorkouts: thisWeekWorkouts.length,
-        totalExercises
+      const result = await api.getWorkoutHistoryApiWorkoutsHistoryGet({
+        query: {
+          skip: 0,
+          limit: 1000,
+        },
       });
+
+      if (!result.data) {
+        console.error("Failed to load dashboard data:", result.error);
+      } else {
+        const allWorkouts = result.data;
+        setRecentWorkouts(allWorkouts.slice(0, 5));
+
+        // Calculate stats
+        const now = new Date();
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+        const thisWeekWorkouts = allWorkouts.filter(workout =>
+          new Date(workout.started_at) >= weekAgo
+        );
+
+        const totalExercises = allWorkouts.reduce((sum, workout) =>
+          sum + (workout.workout_exercises?.length ?? 0), 0
+        );
+
+        setWorkoutStats({
+          totalWorkouts: allWorkouts.length,
+          thisWeekWorkouts: thisWeekWorkouts.length,
+          totalExercises
+        });
+      }
     } catch (error) {
       console.error("Failed to load dashboard data:", error);
     } finally {

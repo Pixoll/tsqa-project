@@ -1,6 +1,6 @@
+import { ExerciseType } from "@/api";
 import Exit from "@/assets/exit.svg";
 import Search from "@/assets/search.svg";
-import { ExerciseType } from "@/types/exercise";
 import type { JSX } from "react";
 
 type ExerciseFiltersProps = {

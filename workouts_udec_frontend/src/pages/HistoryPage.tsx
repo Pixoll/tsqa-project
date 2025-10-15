@@ -1,3 +1,4 @@
+import api, { type Workout } from "@/api";
 import ArrowRight from "@/assets/arrow-right.svg";
 import Calendar from "@/assets/calendar.svg";
 import Clipboard from "@/assets/clipboard.svg";
@@ -7,8 +8,6 @@ import Files from "@/assets/files.svg";
 import Stats from "@/assets/stats.svg";
 import TrendingUp from "@/assets/trending-up.svg";
 import Layout from "@/components/ui/Layout";
-import { workoutService } from "@/services/workoutService";
-import type { Workout } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 
 export default function HistoryPage(): JSX.Element {
@@ -26,11 +25,23 @@ export default function HistoryPage(): JSX.Element {
   }, []);
 
   const loadWorkouts = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      setError(null);
-      const workoutsData = await workoutService.getWorkoutHistory(0, 100);
-      setWorkouts(workoutsData);
+      const result = await api.getWorkoutHistoryApiWorkoutsHistoryGet({
+        query: {
+          skip: 0,
+          limit: 100,
+        },
+      });
+
+      if (!result.data) {
+        console.error("Failed to load workout history:", result.error);
+        setError("Failed to load workout history");
+      } else {
+        setWorkouts(result.data);
+      }
     } catch (err) {
       console.error("Failed to load workout history:", err);
       setError("Failed to load workout history");
@@ -61,7 +72,7 @@ export default function HistoryPage(): JSX.Element {
     });
   };
 
-  const formatDuration = (startTime: string, endTime?: string): string => {
+  const formatDuration = (startTime: string, endTime?: string | null): string => {
     if (!endTime) return "In progress";
 
     const start = new Date(startTime);

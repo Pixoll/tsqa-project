@@ -36,23 +36,27 @@ export default function RegisterForm(): JSX.Element {
     setLoading(true);
 
     try {
-      await register({
+      const result = await register({
         username: formData.username,
         email: formData.email,
         password: formData.password,
         full_name: formData.full_name || undefined,
       });
-      // If we reach here, either registration + auto-login succeeded, or just registration succeeded
-      // Check if we're actually logged in
-      if (window.location.pathname !== "/dashboard") {
-        setSuccess("Account created successfully! Please sign in with your email and password.");
-        setTimeout(() => navigate("/login"), 2000);
+
+      if (result.ok) {
+        // If we reach here, either registration + auto-login succeeded, or just registration succeeded
+        // Check if we're actually logged in
+        if (window.location.pathname !== "/dashboard") {
+          setSuccess("Account created successfully! Please sign in with your email and password.");
+          setTimeout(() => navigate("/login"), 2000);
+        } else {
+          await navigate("/dashboard");
+        }
       } else {
-        await navigate("/dashboard");
+        setError(result.error ?? "Registration failed");
       }
-    } catch (err) {
-      const error = err as { response?: { data?: { detail?: string } }; message?: string };
-      setError(error.response?.data?.detail ?? error.message ?? "Registration failed");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Registration failed");
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,6 @@
+import api, { type WorkoutTemplate } from "@/api";
 import Exit from "@/assets/exit.svg";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
-import { workoutService } from "@/services/workoutService";
-import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 
 type StartWorkoutModalProps = {
@@ -29,10 +28,16 @@ export default function StartWorkoutModal({
   }, [isOpen]);
 
   const loadTemplates = async () => {
+    setTemplatesLoading(true);
+
     try {
-      setTemplatesLoading(true);
-      const templatesData = await workoutService.getWorkoutTemplates();
-      setTemplates(templatesData);
+      const result = await api.readWorkoutTemplatesApiWorkoutsTemplatesGet();
+
+      if (!result.data) {
+        console.error("Failed to load templates:", result.error);
+      } else {
+        setTemplates(result.data);
+      }
     } catch (err) {
       console.error("Failed to load templates:", err);
     } finally {

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "openapi": "openapi-ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.12",
@@ -19,12 +20,14 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@hey-api/openapi-ts": "^0.85.2",
     "@stylistic/eslint-plugin": "^5.4.0",
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
     "autoprefixer": "^10.4.21",
+    "dotenv": "^17.2.3",
     "eslint": "^9.37.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",

@@ -1,11 +1,10 @@
+import { type Exercise, ExerciseType } from "@/api";
 import Check from "@/assets/check.svg";
 import Exit from "@/assets/exit.svg";
 import Paper from "@/assets/paper.svg";
 import Plus from "@/assets/plus.svg";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
 import { useExercises } from "@/hooks/useExercises";
-import type { Exercise } from "@/types/exercise";
-import { ExerciseType } from "@/types/exercise";
 import { type JSX, useMemo, useState } from "react";
 
 type ExerciseSelectorProps = {

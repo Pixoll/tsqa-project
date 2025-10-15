@@ -16,11 +16,15 @@ export default function LoginForm(): JSX.Element {
     setLoading(true);
 
     try {
-      await login({ username: email, password });
-      await navigate("/dashboard");
-    } catch (err) {
-      const error = err as { response?: { data?: { detail?: string } }; message?: string };
-      setError(error.response?.data?.detail ?? error.message ?? "Login failed");
+      const result = await login({ username: email, password });
+
+      if (result.ok) {
+        await navigate("/dashboard");
+      } else {
+        setError(result.error ?? "Login failed");
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Login failed");
     } finally {
       setLoading(false);
     }

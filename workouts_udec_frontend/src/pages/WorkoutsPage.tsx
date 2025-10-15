@@ -1,3 +1,4 @@
+import api, { type WorkoutTemplate } from "@/api";
 import Clipboard from "@/assets/clipboard.svg";
 import Exit from "@/assets/exit.svg";
 import Lightning from "@/assets/lightning.svg";
@@ -5,8 +6,6 @@ import Stats from "@/assets/stats.svg";
 import Layout from "@/components/ui/Layout";
 import StartWorkoutModal from "@/components/workout/StartWorkoutModal";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
-import { workoutService } from "@/services/workoutService";
-import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -25,11 +24,18 @@ export default function WorkoutsPage(): JSX.Element {
   }, []);
 
   const loadTemplates = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      setError(null);
-      const templatesData = await workoutService.getWorkoutTemplates(0, 50);
-      setTemplates(templatesData);
+      const result = await api.readWorkoutTemplatesApiWorkoutsTemplatesGet();
+
+      if (!result.data) {
+        console.error("Failed to load templates:", result.error);
+        setError("Failed to load workout templates");
+      } else {
+        setTemplates(result.data);
+      }
     } catch (err) {
       console.error("Failed to load templates:", err);
       setError("Failed to load workout templates");

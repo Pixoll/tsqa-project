@@ -1,12 +1,21 @@
-import { workoutService } from "@/services/workoutService";
-import type {
-  ExerciseSetCreate,
-  ExerciseSetUpdate,
-  Workout,
-  WorkoutCreate,
-  WorkoutExerciseCreate,
-} from "@/types/workout";
-import { createContext, type JSX, type ReactNode, useContext, useEffect, useEffectEvent, useState } from "react";
+import api, {
+  type ExerciseSetCreate,
+  type ExerciseSetUpdate,
+  type Result,
+  type Workout,
+  type WorkoutCreate,
+  type WorkoutExerciseCreate
+} from "@/api";
+import {
+  createContext,
+  type JSX,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useState
+} from "react";
 
 type ActiveWorkoutContextType = {
   // State
@@ -16,25 +25,24 @@ type ActiveWorkoutContextType = {
   workoutTimer: number; // seconds since workout started
 
   // Actions
-  startWorkout: (workoutData: WorkoutCreate) => Promise<void>;
-  startWorkoutFromTemplate: (templateId: number, workoutData?: Partial<WorkoutCreate>) => Promise<void>;
-  completeWorkout: () => Promise<void>;
-  cancelWorkout: () => Promise<void>;
-  updateWorkoutNotes: (notes: string) => Promise<void>;
+  startWorkout: (workoutData: WorkoutCreate) => Promise<Result<undefined>>;
+  startWorkoutFromTemplate: (templateId: number, workoutData: WorkoutCreate) => Promise<Result<undefined>>;
+  completeWorkout: () => Promise<Result<undefined>>;
+  cancelWorkout: () => Promise<Result<undefined>>;
+  updateWorkoutNotes: (notes: string) => Promise<Result<undefined>>;
 
   // Exercise management
-  addExerciseToWorkout: (exerciseData: WorkoutExerciseCreate) => Promise<void>;
-  removeExerciseFromWorkout: (workoutExerciseId: number) => Promise<void>;
-  updateExerciseNotes: (workoutExerciseId: number, notes: string) => Promise<void>;
+  addExerciseToWorkout: (exerciseData: WorkoutExerciseCreate) => Promise<Result<undefined>>;
+  updateExerciseNotes: (workoutExerciseId: number, notes: string) => Promise<Result<undefined>>;
 
   // Set management
-  addSet: (workoutExerciseId: number, setData: ExerciseSetCreate) => Promise<void>;
-  updateSet: (workoutExerciseId: number, setId: number, setData: ExerciseSetUpdate) => Promise<void>;
-  deleteSet: (workoutExerciseId: number, setId: number) => Promise<void>;
-  completeSet: (workoutExerciseId: number, setId: number) => Promise<void>;
+  addSet: (workoutExerciseId: number, setData: ExerciseSetCreate) => Promise<Result<undefined>>;
+  updateSet: (workoutExerciseId: number, setId: number, setData: ExerciseSetUpdate) => Promise<Result<undefined>>;
+  deleteSet: (workoutExerciseId: number, setId: number) => Promise<Result<undefined>>;
+  completeSet: (workoutExerciseId: number, setId: number) => Promise<Result<undefined>>;
 
   // Utility
-  refreshActiveWorkout: () => Promise<void>;
+  refreshActiveWorkout: () => Promise<Result<undefined>>;
   clearError: () => void;
 };
 
@@ -60,12 +68,16 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
   const [timerInterval, setTimerInterval] = useState<number | null>(null);
 
   const loadActiveWorkout = useEffectEvent(async () => {
+    setLoading(true);
+
     try {
-      setLoading(true);
-      const workout = await workoutService.getActiveWorkout();
-      if (workout) {
-        setActiveWorkout(workout);
-        calculateTimer(workout);
+      const result = await api.getActiveWorkoutApiWorkoutsActiveGet();
+
+      if (result.error) {
+        console.error("Failed to load active workout:", result.error);
+      } else if (result.data) {
+        setActiveWorkout(result.data);
+        calculateTimer(result.data);
       }
     } catch (err) {
       console.error("Failed to load active workout:", err);
@@ -109,188 +121,410 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
     };
   }, [activeWorkout]);
 
-  const calculateTimer = (workout: Workout) => {
+  const calculateTimer = useCallback((workout: Workout) => {
     if (workout.started_at) {
       const startTime = new Date(workout.started_at).getTime();
       const currentTime = new Date().getTime();
       const elapsedSeconds = Math.floor((currentTime - startTime) / 1000);
       setWorkoutTimer(elapsedSeconds);
     }
-  };
+  }, []);
 
-  const handleError = (err: unknown, defaultMessage: string) => {
-    const error = err as {
-      response?: { data?: { detail?: string | { msg?: string; message?: string }[] | Record<string, unknown> } };
-      message?: string
-    };
-    let message = defaultMessage;
+  const startWorkout = useCallback(async (workoutData: WorkoutCreate): Promise<Result<undefined>> => {
+    setLoading(true);
+    setError(null);
 
-    if (error.response?.data?.detail) {
-      const detail = error.response.data.detail;
-      if (Array.isArray(detail)) {
-        // Handle validation errors (422)
-        message = detail.map((error) => error.msg?.length ? error.msg : error.message).join(", ");
-      } else if (typeof detail === "string") {
-        message = detail;
+    try {
+      const result = await api.createWorkoutApiWorkoutsPost({
+        body: workoutData,
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to start workout");
+
+        setLoading(false);
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
       }
-    } else if (error.message) {
-      message = error.message;
-    }
 
-    setError(message);
-    console.error(defaultMessage, err);
-  };
-
-  const startWorkout = async (workoutData: WorkoutCreate) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const workout = await workoutService.createWorkout(workoutData);
-      setActiveWorkout(workout);
+      setActiveWorkout(result.data);
       setWorkoutTimer(0);
-    } catch (err) {
-      handleError(err, "Failed to start workout");
-      throw err;
-    } finally {
       setLoading(false);
-    }
-  };
 
-  const startWorkoutFromTemplate = async (templateId: number, workoutData?: Partial<WorkoutCreate>) => {
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to start workout");
+
+      setLoading(false);
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, []);
+
+  const startWorkoutFromTemplate = useCallback(async (
+    templateId: number,
+    workoutData: WorkoutCreate
+  ): Promise<Result<undefined>> => {
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      setError(null);
-      const workout = await workoutService.createWorkoutFromTemplate(templateId, workoutData);
-      setActiveWorkout(workout);
+      const result = await api.createWorkoutFromTemplateApiWorkoutsTemplatesTemplateIdCreateWorkoutPost({
+        path: {
+          template_id: templateId,
+        },
+        body: workoutData,
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to start workout from template");
+
+        setLoading(false);
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
+
+      setActiveWorkout(result.data);
       setWorkoutTimer(0);
-    } catch (err) {
-      handleError(err, "Failed to start workout from template");
-      throw err;
-    } finally {
       setLoading(false);
-    }
-  };
 
-  const completeWorkout = async () => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to start workout from template");
+
+      setLoading(false);
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, []);
+
+  const completeWorkout = useCallback(async (): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setLoading(true);
+    setError(null);
 
     try {
-      setLoading(true);
-      setError(null);
-      await workoutService.completeWorkout(activeWorkout.id);
+      const result = await api.completeWorkoutApiWorkoutsWorkoutIdCompletePut({
+        path: {
+          workout_id: activeWorkout.id,
+        },
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to complete workout");
+
+        setLoading(false);
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
+
       setActiveWorkout(null);
       setWorkoutTimer(0);
-    } catch (err) {
-      handleError(err, "Failed to complete workout");
-      throw err;
-    } finally {
       setLoading(false);
-    }
-  };
 
-  const cancelWorkout = async () => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to complete workout");
+
+      setLoading(false);
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const cancelWorkout = useCallback(async (): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setLoading(true);
+    setError(null);
 
     try {
-      setLoading(true);
-      setError(null);
-      await workoutService.cancelWorkout(activeWorkout.id);
+      const result = await api.cancelWorkoutApiWorkoutsWorkoutIdDelete({
+        path: {
+          workout_id: activeWorkout.id,
+        },
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to cancel workout");
+
+        setLoading(false);
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
+
       setActiveWorkout(null);
       setWorkoutTimer(0);
+      setLoading(false);
 
       if (timerInterval) {
         clearInterval(timerInterval);
         setTimerInterval(null);
       }
-    } catch (err) {
-      handleError(err, "Failed to cancel workout");
-      throw err;
-    } finally {
+
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to cancel workout");
+
       setLoading(false);
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
     }
-  };
+  }, [activeWorkout, timerInterval]);
 
-  const updateWorkoutNotes = async (notes: string) => {
-    if (!activeWorkout) return;
-
-    try {
-      const updatedWorkout = await workoutService.updateWorkoutNotes(activeWorkout.id, notes);
-      setActiveWorkout(updatedWorkout);
-    } catch (err) {
-      handleError(err, "Failed to update workout notes");
-      throw err;
-    }
-  };
-
-  const addExerciseToWorkout = async (exerciseData: WorkoutExerciseCreate) => {
+  const updateWorkoutNotes = useCallback(async (notes: string): Promise<Result<undefined>> => {
     if (!activeWorkout) {
-      throw new Error("No active workout found");
+      return {
+        ok: false,
+        error: "No active workout",
+      };
     }
 
+    setError(null);
+
     try {
-      setError(null);
-      const workoutExercise = await workoutService.addExerciseToWorkout(activeWorkout.id, exerciseData);
+      const result = await api.updateWorkoutNotesApiWorkoutsWorkoutIdNotesPut({
+        path: {
+          workout_id: activeWorkout.id,
+        },
+        body: {
+          notes,
+        },
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to update workout notes");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
+
+      setActiveWorkout({
+        ...activeWorkout,
+        notes,
+      });
+
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to update workout notes");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const addExerciseToWorkout = useCallback(async (exerciseData: WorkoutExerciseCreate): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setError(null);
+
+    try {
+      const result = await api.addExerciseToWorkoutApiWorkoutsWorkoutIdExercisesPost({
+        path: {
+          workout_id: activeWorkout.id,
+        },
+        body: exerciseData,
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to add exercise to workout");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
 
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
-          workout_exercises: [...(prev.workout_exercises ?? []), workoutExercise]
+          workout_exercises: [...(prev.workout_exercises ?? []), result.data]
         };
       });
-    } catch (err) {
-      handleError(err, "Failed to add exercise to workout");
-      throw err;
-    }
-  };
 
-  const removeExerciseFromWorkout = async (workoutExerciseId: number) => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to add exercise to workout");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const updateExerciseNotes = useCallback(async (
+    workoutExerciseId: number,
+    notes: string
+  ): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setError(null);
 
     try {
-      setError(null);
-      await workoutService.removeExerciseFromWorkout(activeWorkout.id, workoutExerciseId);
+      const result = await api.updateExerciseNotesApiWorkoutsWorkoutIdExercisesExerciseIdNotesPut({
+        path: {
+          workout_id: activeWorkout.id,
+          exercise_id: workoutExerciseId,
+        },
+        body: {
+          notes,
+        },
+      });
 
-      setActiveWorkout(prev => {
-        if (!prev) return prev;
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to update exercise notes");
+
+        setError(errorMessage);
+
         return {
-          ...prev,
-          workout_exercises: prev.workout_exercises?.filter(we => we.id !== workoutExerciseId) ?? []
+          ok: false,
+          error: errorMessage,
         };
-      });
-    } catch (err) {
-      handleError(err, "Failed to remove exercise from workout");
-      throw err;
-    }
-  };
-
-  const updateExerciseNotes = async (workoutExerciseId: number, notes: string) => {
-    if (!activeWorkout) return;
-
-    try {
-      const updatedExercise = await workoutService.updateExerciseNotes(activeWorkout.id, workoutExerciseId, notes);
+      }
 
       setActiveWorkout(prev => {
         if (!prev) return prev;
         return {
           ...prev,
           workout_exercises: prev.workout_exercises?.map(we =>
-            we.id === workoutExerciseId ? updatedExercise : we
+            we.id === workoutExerciseId ? result.data : we
           ) ?? []
         };
       });
-    } catch (err) {
-      handleError(err, "Failed to update exercise notes");
-      throw err;
-    }
-  };
 
-  const addSet = async (workoutExerciseId: number, setData: ExerciseSetCreate) => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to update exercise notes");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const addSet = useCallback(async (
+    workoutExerciseId: number,
+    setData: ExerciseSetCreate
+  ): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setError(null);
 
     try {
-      setError(null);
-      const newSet = await workoutService.addSetToExercise(activeWorkout.id, workoutExerciseId, setData);
+      const result = await api.addSetToExerciseApiWorkoutsWorkoutIdExercisesExerciseIdSetsPost({
+        path: {
+          workout_id: activeWorkout.id,
+          exercise_id: workoutExerciseId,
+        },
+        body: setData,
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to add set");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
 
       setActiveWorkout(prev => {
         if (!prev) return prev;
@@ -298,23 +532,62 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
           ...prev,
           workout_exercises: prev.workout_exercises?.map(we =>
             we.id === workoutExerciseId
-              ? { ...we, sets: [...(we.sets ?? []), newSet] }
+              ? { ...we, sets: [...(we.sets ?? []), result.data] }
               : we
           ) ?? []
         };
       });
-    } catch (err) {
-      handleError(err, "Failed to add set");
-      throw err;
-    }
-  };
 
-  const updateSet = async (workoutExerciseId: number, setId: number, setData: ExerciseSetUpdate) => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to add set");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const updateSet = useCallback(async (
+    workoutExerciseId: number,
+    setId: number,
+    setData: ExerciseSetUpdate
+  ): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setError(null);
 
     try {
-      setError(null);
-      const updatedSet = await workoutService.updateExerciseSet(activeWorkout.id, workoutExerciseId, setId, setData);
+      const result = await api.updateExerciseSetApiWorkoutsWorkoutIdExercisesExerciseIdSetsSetIdPut({
+        path: {
+          workout_id: activeWorkout.id,
+          exercise_id: workoutExerciseId,
+          set_id: setId,
+        },
+        body: setData,
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to update set");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
 
       setActiveWorkout(prev => {
         if (!prev) return prev;
@@ -325,25 +598,59 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
               ? {
                 ...we,
                 sets: we.sets?.map(set =>
-                  set.id === setId ? updatedSet : set
+                  set.id === setId ? result.data : set
                 ) ?? []
               }
               : we
           ) ?? []
         };
       });
-    } catch (err) {
-      handleError(err, "Failed to update set");
-      throw err;
-    }
-  };
 
-  const deleteSet = async (workoutExerciseId: number, setId: number) => {
-    if (!activeWorkout) return;
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to update set");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
+    }
+  }, [activeWorkout]);
+
+  const deleteSet = useCallback(async (workoutExerciseId: number, setId: number): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: false,
+        error: "No active workout",
+      };
+    }
+
+    setError(null);
 
     try {
-      setError(null);
-      await workoutService.deleteExerciseSet(activeWorkout.id, workoutExerciseId, setId);
+      const result = await api.deleteExerciseSetApiWorkoutsWorkoutIdExercisesExerciseIdSetsSetIdDelete({
+        path: {
+          workout_id: activeWorkout.id,
+          exercise_id: workoutExerciseId,
+          set_id: setId,
+        },
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to delete set");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
+      }
 
       setActiveWorkout(prev => {
         if (!prev) return prev;
@@ -359,27 +666,73 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
           ) ?? []
         };
       });
-    } catch (err) {
-      handleError(err, "Failed to delete set");
-      throw err;
+
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to delete set");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
     }
-  };
+  }, [activeWorkout]);
 
-  const completeSet = async (workoutExerciseId: number, setId: number) => {
-    await updateSet(workoutExerciseId, setId, { completed: true });
-  };
+  const completeSet = useCallback(async (workoutExerciseId: number, setId: number): Promise<Result<undefined>> => {
+    return await updateSet(workoutExerciseId, setId, { completed: true });
+  }, [updateSet]);
 
-  const refreshActiveWorkout = async () => {
-    if (activeWorkout) {
-      try {
-        const updated = await workoutService.getWorkout(activeWorkout.id);
-        setActiveWorkout(updated);
-        calculateTimer(updated);
-      } catch (err) {
-        handleError(err, "Failed to refresh workout");
+  const refreshActiveWorkout = useCallback(async (): Promise<Result<undefined>> => {
+    if (!activeWorkout) {
+      return {
+        ok: true,
+        data: undefined,
+      };
+    }
+
+    setError(null);
+
+    try {
+      const result = await api.readWorkoutApiWorkoutsWorkoutIdGet({
+        path: {
+          workout_id: activeWorkout.id
+        },
+      });
+
+      if (result.error) {
+        const errorMessage = api.parseError(result.error, "Failed to refresh workout");
+
+        setError(errorMessage);
+
+        return {
+          ok: false,
+          error: errorMessage,
+        };
       }
+
+      setActiveWorkout(result.data);
+      calculateTimer(result.data);
+
+      return {
+        ok: true,
+        data: undefined,
+      };
+    } catch (error) {
+      const errorMessage = api.parseError(error, "Failed to refresh workout");
+
+      setError(errorMessage);
+
+      return {
+        ok: false,
+        error: errorMessage,
+      };
     }
-  };
+  }, [activeWorkout, calculateTimer]);
 
   const clearError = () => {
     setError(null);
@@ -396,14 +749,13 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
     cancelWorkout,
     updateWorkoutNotes,
     addExerciseToWorkout,
-    removeExerciseFromWorkout,
     updateExerciseNotes,
     addSet,
     updateSet,
     deleteSet,
     completeSet,
     refreshActiveWorkout,
-    clearError
+    clearError,
   };
 
   return (

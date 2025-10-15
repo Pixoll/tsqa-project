@@ -1,3 +1,4 @@
+import api, { type WorkoutTemplate } from "@/api";
 import Clipboard from "@/assets/clipboard.svg";
 import Files from "@/assets/files.svg";
 import NotePen from "@/assets/note-pen.svg";
@@ -5,8 +6,6 @@ import Plus from "@/assets/plus.svg";
 import Refresh from "@/assets/refresh.svg";
 import Search from "@/assets/search.svg";
 import Trash from "@/assets/trash.svg";
-import { workoutTemplateService } from "@/services/workoutService";
-import type { WorkoutTemplate } from "@/types/workout";
 import { type JSX, useEffect, useState } from "react";
 import WorkoutTemplateModal from "./WorkoutTemplateModal";
 
@@ -23,11 +22,17 @@ export default function WorkoutTemplateManagement(): JSX.Element {
   }, []);
 
   const loadTemplates = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
-      setLoading(true);
-      setError(null);
-      const templatesData = await workoutTemplateService.getWorkoutTemplates();
-      setTemplates(templatesData);
+      const result = await api.readWorkoutTemplatesApiWorkoutsTemplatesGet();
+
+      if (!result.data) {
+        setError(api.parseError(result.error, "Failed to load templates"));
+      } else {
+        setTemplates(result.data);
+      }
     } catch (err) {
       const error = err as { response?: { data?: { detail?: string } }; message?: string };
       setError(error.response?.data?.detail ?? error.message ?? "Failed to load templates");
@@ -52,8 +57,17 @@ export default function WorkoutTemplateManagement(): JSX.Element {
     }
 
     try {
-      await workoutTemplateService.deleteWorkoutTemplate(templateId);
-      setTemplates(templates.filter(t => t.id !== templateId));
+      const result = await api.deleteWorkoutTemplateApiAdminWorkoutTemplatesTemplateIdDelete({
+        path: {
+          template_id: templateId,
+        },
+      });
+
+      if (result.error) {
+        setError(api.parseError(result.error, "Failed to delete template"));
+      } else {
+        setTemplates(templates.filter(t => t.id !== templateId));
+      }
     } catch (err) {
       const error = err as { response?: { data?: { detail?: string } }; message?: string };
       setError(error.response?.data?.detail ?? error.message ?? "Failed to delete template");

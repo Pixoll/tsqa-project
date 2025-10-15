@@ -1,10 +1,10 @@
+import api, { type User } from "@/api";
+import { config } from "@/config";
 import { useAuth } from "@/context/AuthContext";
-import { authService } from "@/services/authService";
-import type { User } from "@/types/auth";
 import { type ChangeEvent, type FormEvent, type JSX, useEffect, useState } from "react";
 
 export default function ProfileForm(): JSX.Element {
-  const { user, setUser } = useAuth();
+  const { user, setUser, login } = useAuth();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -65,11 +65,21 @@ export default function ProfileForm(): JSX.Element {
       }
     }
 
+    if (!user) {
+      setError("You must be logged in first");
+      setLoading(false);
+      return;
+    }
+
     try {
       // If changing password, verify current password first
       if (formData.newPassword && formData.currentPassword) {
-        const isCurrentPasswordValid = await authService.verifyPassword(formData.currentPassword);
-        if (!isCurrentPasswordValid) {
+        const result = await login({
+          username: user.username,
+          password: formData.currentPassword,
+        });
+
+        if (!result.ok) {
           setError("Current password is incorrect");
           setLoading(false);
           return;
@@ -88,24 +98,28 @@ export default function ProfileForm(): JSX.Element {
         updateData.password = formData.newPassword;
       }
 
-      const updatedUser = await authService.updateUser(updateData);
-
-      // Update user in auth context and localStorage
-      setUser(updatedUser);
-      localStorage.setItem("user", JSON.stringify(updatedUser));
-      setSuccess("Profile updated successfully!");
-
-      // Clear password fields
-      setFormData({
-        ...formData,
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
+      const updateResult = await api.updateUserMeApiUsersMePut({
+        body: updateData,
       });
 
-    } catch (err) {
-      const error = err as { response?: { data?: { detail?: string } }; message?: string };
-      setError(error.response?.data?.detail ?? error.message ?? "Failed to update profile");
+      if (!updateResult.data) {
+        setError(api.parseError(updateResult.error, "Failed to update profile"));
+      } else {
+        // Update user in auth context and localStorage
+        setUser(updateResult.data);
+        localStorage.setItem(config.userStorageKey, JSON.stringify(updateResult.data));
+        setSuccess("Profile updated successfully!");
+
+        // Clear password fields
+        setFormData({
+          ...formData,
+          currentPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        });
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Failed to update profile");
     } finally {
       setLoading(false);
     }

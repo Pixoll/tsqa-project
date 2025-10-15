@@ -1,4 +1,4 @@
-import type { Exercise, ExerciseCreate } from "@/types/exercise";
+import type { Exercise, ExerciseCreate } from "@/api";
 import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
 
 type FormExercise = Omit<Exercise, "id" | "created_at" | "updated_at">;
@@ -137,7 +137,7 @@ export default function ExerciseModal({
                     "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
                     + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
                   }
-                  value={formData.muscle_group}
+                  value={formData.muscle_group ?? ""}
                   onChange={handleChange}
                 >
                   <option value="">Select muscle group</option>
@@ -158,7 +158,7 @@ export default function ExerciseModal({
                     "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
                     + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
                   }
-                  value={formData.equipment}
+                  value={formData.equipment ?? ""}
                   onChange={handleChange}
                 >
                   <option value="">Select equipment</option>
@@ -181,7 +181,7 @@ export default function ExerciseModal({
                   "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
                   + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
                 }
-                value={formData.description}
+                value={formData.description ?? ""}
                 onChange={handleChange}
                 placeholder="Brief description of the exercise..."
               />
@@ -199,7 +199,7 @@ export default function ExerciseModal({
                   "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 "
                   + "focus:border-indigo-500 sm:text-sm px-3 py-2 border"
                 }
-                value={formData.instructions}
+                value={formData.instructions ?? ""}
                 onChange={handleChange}
                 placeholder="Step-by-step instructions for performing this exercise..."
               />
