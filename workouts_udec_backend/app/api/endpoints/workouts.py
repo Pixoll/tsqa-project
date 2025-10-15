@@ -11,7 +11,7 @@ from app.models.user import User
 from app.schemas.workout import (
     Workout as WorkoutSchema,
     WorkoutCreate,
-    WorkoutUpdate,
+    WorkoutNotesUpdate, WorkoutUpdate,
     WorkoutTemplate as WorkoutTemplateSchema,
     WorkoutExercise as WorkoutExerciseSchema,
     WorkoutExerciseCreate,
@@ -336,7 +336,7 @@ def update_workout_notes(
     *,
     db: Session = Depends(dependencies.get_db),
     workout_id: int,
-    notes_data: dict,
+    notes_data: WorkoutNotesUpdate,
     current_user: User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """Actualiza las notas generales de un entrenamiento."""
@@ -359,7 +359,7 @@ def update_exercise_notes(
     db: Session = Depends(dependencies.get_db),
     workout_id: int,
     exercise_id: int,
-    notes_data: dict,
+    notes_data: WorkoutNotesUpdate,
     current_user: User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """Actualiza las notas asociadas a un ejercicio dentro de un entrenamiento."""

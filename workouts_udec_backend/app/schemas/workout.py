@@ -4,7 +4,7 @@ from datetime import datetime
 from app.schemas.exercise import Exercise
 
 
-class WorkoutTemplateExerciseBase(BaseModel):
+class WorkoutTemplateExerciseCreate(BaseModel):
     exercise_id: int
     order_index: int
     suggested_sets: Optional[int] = None
@@ -13,26 +13,25 @@ class WorkoutTemplateExerciseBase(BaseModel):
     suggested_duration: Optional[int] = None
 
 
-class WorkoutTemplateExerciseCreate(WorkoutTemplateExerciseBase):
-    pass
-
-
-class WorkoutTemplateExercise(WorkoutTemplateExerciseBase):
+class WorkoutTemplateExercise(BaseModel):
     id: int
     template_id: int
-    exercise: Exercise
+    exercise_id: int
+    exercise: Optional[Exercise] = None
+    order_index: int
+    suggested_sets: Optional[int] = None
+    suggested_reps: Optional[int] = None
+    suggested_weight: Optional[float] = None
+    suggested_duration: Optional[int] = None
+    notes: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
 
-
-class WorkoutTemplateBase(BaseModel):
+class WorkoutTemplateCreate(BaseModel):
     name: str
     description: Optional[str] = None
-    is_public: bool = False
-
-
-class WorkoutTemplateCreate(WorkoutTemplateBase):
+    is_public: Optional[bool] = False
     exercises: List[WorkoutTemplateExerciseCreate] = []
 
 
@@ -42,77 +41,74 @@ class WorkoutTemplateUpdate(BaseModel):
     is_public: Optional[bool] = None
 
 
-class WorkoutTemplate(WorkoutTemplateBase):
+class WorkoutTemplate(BaseModel):
     id: int
+    name: str
+    description: Optional[str] = None
+    is_public: bool
     created_by: int
     created_at: datetime
     updated_at: Optional[datetime] = None
     template_exercises: List[WorkoutTemplateExercise] = []
 
-    class Config:
-        from_attributes = True
 
-
-class ExerciseSetBase(BaseModel):
+class ExerciseSetCreate(BaseModel):
     set_number: int
     reps: Optional[int] = None
     weight: Optional[float] = None
     duration: Optional[int] = None
     rest_duration: Optional[int] = None
-    completed: bool = False
-
-
-class ExerciseSetCreate(ExerciseSetBase):
-    pass
+    notes: Optional[str] = None
+    completed: Optional[bool] = False
 
 
 class ExerciseSetUpdate(BaseModel):
-    set_number: Optional[int] = None
     reps: Optional[int] = None
     weight: Optional[float] = None
     duration: Optional[int] = None
     rest_duration: Optional[int] = None
+    notes: Optional[str] = None
     completed: Optional[bool] = None
 
 
-class ExerciseSet(ExerciseSetBase):
+class ExerciseSet(BaseModel):
     id: int
+    workout_exercise_id: int
+    set_number: int
+    reps: Optional[int] = None
+    weight: Optional[float] = None
+    duration: Optional[int] = None
+    rest_duration: Optional[int] = None
+    notes: Optional[str] = None
+    completed: bool = False
+    created_at: datetime
+    updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
 
-
-class WorkoutExerciseBase(BaseModel):
+class WorkoutExerciseCreate(BaseModel):
     exercise_id: int
     order_index: int
     notes: Optional[str] = None
 
 
-class WorkoutExerciseCreate(WorkoutExerciseBase):
-    sets: List[ExerciseSetCreate] = []
-
-
 # Need to import Exercise schema to avoid circular imports
+from app.schemas.exercise import Exercise
 
 
-class WorkoutExercise(WorkoutExerciseBase):
+class WorkoutExercise(BaseModel):
     id: int
     workout_id: int
+    exercise_id: int
     exercise: Exercise
+    order_index: int
+    notes: Optional[str] = None
     sets: List[ExerciseSet] = []
 
-    class Config:
-        from_attributes = True
 
-
-class WorkoutBase(BaseModel):
+class WorkoutCreate(BaseModel):
     name: Optional[str] = None
-    notes: Optional[str] = None
     template_id: Optional[int] = None
-
-
-class WorkoutCreate(WorkoutBase):
-    exercises: List[WorkoutExerciseCreate] = []
+    notes: Optional[str] = None
 
 
 class WorkoutUpdate(BaseModel):
@@ -130,16 +126,17 @@ class WorkoutHistory(BaseModel):
     notes: Optional[str] = None
     template_id: Optional[int] = None
 
-    class Config:
-        from_attributes = True
 
-
-class Workout(WorkoutBase):
+class Workout(BaseModel):
     id: int
     user_id: int
+    name: Optional[str] = None
     started_at: datetime
     completed_at: Optional[datetime] = None
+    notes: Optional[str] = None
+    template_id: Optional[int] = None
     workout_exercises: List[WorkoutExercise] = []
 
-    class Config:
-        from_attributes = True
+
+class WorkoutNotesUpdate(BaseModel):
+    notes: str
