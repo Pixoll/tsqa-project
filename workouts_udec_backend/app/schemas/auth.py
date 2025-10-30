@@ -4,6 +4,6 @@ from typing import Annotated
 
 
 class LoginCredentialsRequestForm:
-    def __init__(self, *, username: Annotated[str, Form()], password: Annotated[str, Form()]):
-        self.username = username
+    def __init__(self, *, email: Annotated[str, Form()], password: Annotated[str, Form()]):
+        self.email = email
         self.password = password

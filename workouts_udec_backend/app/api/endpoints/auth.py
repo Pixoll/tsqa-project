@@ -19,7 +19,7 @@ def login_access_token(
     db: Session = Depends(dependencies.get_db), form_data: LoginCredentialsRequestForm = Depends()
 ) -> Any:
     user_obj = user.authenticate(
-        db, email=form_data.username, password=form_data.password
+        db, email=form_data.email, password=form_data.password
     )
     if not user_obj:
         raise HTTPException(
