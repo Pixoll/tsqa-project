@@ -28,7 +28,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             username=obj_in.username,
             hashed_password=get_password_hash(obj_in.password),
             full_name=obj_in.full_name,
-            is_active=obj_in.is_active,
         )
         db.add(db_obj)
         db.commit()
