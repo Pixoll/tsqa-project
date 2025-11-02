@@ -24,7 +24,7 @@ class WorkoutTemplateExercise(BaseModel):
     suggested_weight: Optional[float] = None
     suggested_duration: Optional[int] = None
     notes: Optional[str] = None
-    created_at: Optional[datetime] = None 
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
 
@@ -81,7 +81,7 @@ class ExerciseSet(BaseModel):
     rest_duration: Optional[int] = None
     notes: Optional[str] = None
     completed: bool = False
-    created_at: datetime
+    created_at: Optional[datetime] = None 
     updated_at: Optional[datetime] = None
 
 
