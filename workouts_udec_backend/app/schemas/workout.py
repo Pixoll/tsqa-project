@@ -1,5 +1,5 @@
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 from app.schemas.exercise import Exercise
 
@@ -32,7 +32,7 @@ class WorkoutTemplateCreate(BaseModel):
     name: str
     description: Optional[str] = None
     is_public: Optional[bool] = False
-    exercises: List[WorkoutTemplateExerciseCreate] = []
+    exercises: List[WorkoutTemplateExerciseCreate] = Field(default_factory=list)
 
 
 class WorkoutTemplateUpdate(BaseModel):
@@ -49,7 +49,7 @@ class WorkoutTemplate(BaseModel):
     created_by: int
     created_at: datetime
     updated_at: Optional[datetime] = None
-    template_exercises: List[WorkoutTemplateExercise] = []
+    template_exercises: List[WorkoutTemplateExercise] = Field(default_factory=list)
 
 
 class ExerciseSetCreate(BaseModel):
@@ -81,7 +81,7 @@ class ExerciseSet(BaseModel):
     rest_duration: Optional[int] = None
     notes: Optional[str] = None
     completed: bool = False
-    created_at: Optional[datetime] = None 
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
 
@@ -102,7 +102,7 @@ class WorkoutExercise(BaseModel):
     exercise: Exercise
     order_index: int
     notes: Optional[str] = None
-    sets: List[ExerciseSet] = []
+    sets: List[ExerciseSet] = Field(default_factory=list)
 
 
 class WorkoutCreate(BaseModel):
@@ -135,7 +135,7 @@ class Workout(BaseModel):
     completed_at: Optional[datetime] = None
     notes: Optional[str] = None
     template_id: Optional[int] = None
-    workout_exercises: List[WorkoutExercise] = []
+    workout_exercises: List[WorkoutExercise] = Field(default_factory=list)
 
 
 class WorkoutNotesUpdate(BaseModel):

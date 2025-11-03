@@ -80,6 +80,7 @@ class ExerciseSet(Base):
     weight = Column(Float, nullable=True)
     duration = Column(Integer, nullable=True)  # in seconds
     rest_duration = Column(Integer, nullable=True)  # in seconds
+    notes = Column(Text, nullable=True)
     completed = Column(Boolean, default=False)
 
     workout_exercise = relationship("WorkoutExercise", back_populates="sets")

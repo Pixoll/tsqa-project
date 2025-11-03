@@ -1,5 +1,5 @@
 """Rutas de la API para gestionar entrenamientos, ejercicios, plantillas y su progreso."""
-
+from types import SimpleNamespace
 from typing import Any, List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -53,8 +53,7 @@ def read_workout_template(
     return template
 
 
-@router.post("/templates/{template_id}/create-workout",
-             response_model=WorkoutSchema)
+@router.post("/templates/{template_id}/create-workout", response_model=WorkoutSchema)
 def create_workout_from_template(
     *,
     db: Session = Depends(dependencies.get_db),
@@ -63,11 +62,20 @@ def create_workout_from_template(
     current_user: User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """Crea un entrenamiento a partir de una plantilla existente."""
+    if workout.get_active_by_user(db, user_id=current_user.id):
+        raise HTTPException(
+            status_code=400,
+            detail="You already have an active workout. Complete it before starting a new one.",
+        )
+
     template = workout_template.get_with_exercises(db, id=template_id)
     if not template:
         raise HTTPException(status_code=404, detail="Template not found")
     if not template.is_public and template.created_by != current_user.id:
         raise HTTPException(status_code=403, detail="Not enough permissions")
+
+    if getattr(workout_in, "template_id", None) is not None and workout_in.template_id != template_id:
+        raise HTTPException(status_code=400, detail="template_id in body must match path parameter")
 
     workout_data = {
         "name": workout_in.name or template.name,
@@ -76,8 +84,7 @@ def create_workout_from_template(
         "user_id": current_user.id,
     }
 
-    return workout.create_from_template(
-        db, template=template, workout_data=workout_data)
+    return workout.create_from_template(db, template=template, workout_data=workout_data)
 
 
 @router.get("/", response_model=List[WorkoutSchema])
@@ -87,7 +94,7 @@ def read_workouts(
     limit: int = 100,
     current_user: User = Depends(dependencies.get_current_active_user),
 ) -> Any:
-    """Obtiene los entrenamientos activos del usuario actual."""
+    """Obtiene todos los entrenamientos del usuario actual (historial)."""
     return workout.get_by_user(
         db, user_id=current_user.id, skip=skip, limit=limit)
 
@@ -137,8 +144,22 @@ def update_workout(
         raise HTTPException(status_code=404, detail="Workout not found")
     if workout_obj.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not enough permissions")
-    return workout.update(db, db_obj=workout_obj, obj_in=workout_in)
 
+    incoming = workout_in.model_dump(exclude_unset=True)
+
+    if "user_id" in incoming and incoming["user_id"] != workout_obj.user_id:
+        raise HTTPException(status_code=400, detail="Changing user_id is not allowed")
+
+
+    if "completed_at" in incoming and incoming["completed_at"] is None:
+        active = workout.get_active_by_user(db, user_id=current_user.id)
+        if active and active.id != workout_id:
+            raise HTTPException(
+                status_code=400,
+                detail="You already have an active workout. Complete it before reactivating another one."
+            )
+
+    return workout.update(db, db_obj=workout_obj, obj_in=workout_in)
 
 @router.put("/{workout_id}/complete")
 def complete_workout(
@@ -227,11 +248,19 @@ def add_exercise_to_workout(
     if workout_obj.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not enough permissions")
     if workout_obj.completed_at:
-        raise HTTPException(status_code=400,
-                            detail="Cannot modify completed workout")
+        raise HTTPException(status_code=400, detail="Cannot modify completed workout")
+
+    try:
+        incoming = exercise_in.model_dump(exclude_unset=True)  # pydantic v2
+    except Exception:
+        incoming = exercise_in.dict(exclude_unset=True)  # pydantic v1 fallback
+
+    sets_value = incoming.get("sets", []) or []
+
+    exercise_data = SimpleNamespace(**incoming, sets=sets_value)
 
     return workout.add_exercise_to_workout(
-        db, workout_id=workout_id, exercise_data=exercise_in)
+        db, workout_id=workout_id, exercise_data=exercise_data)
 
 
 @router.post("/{workout_id}/exercises/{exercise_id}/sets",
@@ -348,7 +377,7 @@ def update_workout_notes(
 
     workout.update(
         db, db_obj=workout_obj, obj_in={
-            "notes": notes_data.get("notes")})
+            "notes": notes_data.notes})
     return {"message": "Workout notes updated successfully"}
 
 
@@ -370,9 +399,19 @@ def update_exercise_notes(
         raise HTTPException(status_code=403, detail="Not enough permissions")
 
     try:
+        incoming = notes_data.model_dump(exclude_unset=True)  # pydantic v2
+    except Exception:
+        incoming = notes_data.dict(exclude_unset=True)       # fallback pydantic v1
+
+    notes = incoming.get("notes", "")
+    if notes is None:
+        notes = ""
+    else:
+        notes = str(notes)
+
+    try:
         return workout.update_exercise_notes(
-            db, workout_id=workout_id, exercise_id=exercise_id, notes=notes_data.get(
-                "notes", "")
+            db, workout_id=workout_id, exercise_id=exercise_id, notes=notes
         )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
