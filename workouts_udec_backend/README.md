@@ -50,7 +50,7 @@ pip install -r requirements.txt
 Create a `.env` file in the project root (or rename  `.env.example` to  `.env`):
 ```bash
 SECRET_KEY=your-super-secret-key-change-this-in-production
-POSTGRES_SERVER=localhost
+POSTGRES_SERVER=db
 POSTGRES_USER=workout_user
 POSTGRES_PASSWORD=password
 POSTGRES_DB=workouts_db

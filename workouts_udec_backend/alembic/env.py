@@ -1,4 +1,3 @@
-import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
@@ -7,8 +6,11 @@ from sqlalchemy import pool
 from alembic import context
 
 # Import your models for autogenerate support
-from app.db.base import Base
+from app.db.base_class import Base
 from app.core.config import settings
+
+# noinspection PyUnusedImports
+import app.models as m
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
