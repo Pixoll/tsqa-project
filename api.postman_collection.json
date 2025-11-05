@@ -1,0 +1,6348 @@
+{
+	"info": {
+		"_postman_id": "0955f51d-7af0-4f82-b5e4-8c1ec0f908c8",
+		"name": "API testing",
+		"description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49773343",
+		"_collection_link": "https://pepe-pepito-pepotas.postman.co/workspace/pepe-pepito-pepotas-Workspace~0aada017-9ff6-4aa2-8eab-8a704e699332/collection/49773343-0955f51d-7af0-4f82-b5e4-8c1ec0f908c8?action=share&source=collection_link&creator=49773343"
+	},
+	"item": [
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Register",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"const userUuid = pm.variables.replaceIn(\"{{$guid}}\");",
+											"",
+											"pm.environment.set(\"username\", userUuid);",
+											"pm.environment.set(\"email\", `${userUuid}@gmail.com`);",
+											"pm.environment.set(\"password\", userUuid);",
+											"pm.environment.set(\"full_name\", userUuid);",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{email}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"full_name\": \"{{full_name}}\",\r\n  \"password\": \"{{password}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Empty json",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Empty strings",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"\",\r\n  \"username\": \"\",\r\n  \"full_name\": \"\",\r\n  \"password\": \"\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Invalid email",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"a\",\r\n  \"username\": \"{{username}}\",\r\n  \"full_name\": \"{{full_name}}\",\r\n  \"password\": \"{{password}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Wrong types",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": 123,\r\n  \"username\": [],\r\n  \"full_name\": {},\r\n  \"password\": null\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Wrong body type",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{email}}",
+											"type": "text"
+										},
+										{
+											"key": "username",
+											"value": "{{username}}",
+											"type": "text"
+										},
+										{
+											"key": "full_name",
+											"value": "{{full_name}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative - Existing user",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (bad)\", () => pm.response.to.have.status(400));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{email}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"full_name\": \"{{full_name}}\",\r\n  \"password\": \"{{password}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/register",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"register"
+									]
+								},
+								"description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+							},
+							"response": []
+						}
+					],
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {},
+								"exec": [
+									""
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {},
+								"exec": [
+									""
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token_user\", jsonData.access_token);\r",
+											"\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{email}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Empty form",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token_aux\", jsonData.access_token);\r",
+											"\r",
+											"pm.test(\"Expected status 422 \", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "emails",
+											"value": "{{email_aux}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password_aux}}",
+											"type": "text"
+										},
+										{
+											"key": "full_name ",
+											"value": "{{full_name_aux}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge - Empty fields",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative - Wrong password",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (bad)\", () => pm.response.to.have.status(400));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{email}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "ñ",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative - Non-existent user",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (bad)\", () => pm.response.to.have.status(400));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": ".",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"pm.environment.set(\"full_name\", pm.environment.get(\"full_name\") + \"a\");",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_user}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{email}}\",\r\n  \"username\": \"{{username}}\",\r\n  \"full_name\": \"{{full_name}}\",\r\n  \"password\": \"{{password}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/me",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"me"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (forbidden)\", () => pm.response.to.have.status(403));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{email}}\",\n  \"username\": \"{{username}}\",\n  \"full_name\": \"{{full_name}}\",\n  \"password\": \"{{password}}\"\n}\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/users/me",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"users",
+										"me"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Login",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token\", jsonData.access_token); \r",
+											"pm.test(() => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{email_admin}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password_admin}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Incorrect email or password\", () => pm.response.to.have.status(400));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "ty",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "77",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Create",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"temp_admin_id\", jsonData.id);\r",
+											"pm.test(\"201/200 creada\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"const userUuid = pm.variables.replaceIn(\"{{$guid}}\");",
+											"",
+											"pm.environment.set(\"temp_admin_username\", userUuid);",
+											"pm.environment.set(\"temp_admin_email\", `${userUuid}@gmail.com`);",
+											"pm.environment.set(\"temp_admin_password\", userUuid);",
+											"pm.environment.set(\"temp_admin_full_name\", userUuid);",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{temp_admin_email}}\",\r\n  \"username\": \"{{temp_admin_username}}\",\r\n  \"password\": \"{{temp_admin_password}}\",\r\n  \"full_name\": \"{{temp_admin_full_name}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 422 || pm.response.code === 400) {\r",
+											"  pm.test(\"Validación rechaza nombre extremo\", () => pm.expect([400,422]).to.include(pm.response.code));\r",
+											"} else {\r",
+											"  pm.test(\"Plantilla creada con nombre extremo\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+											"}\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"pm.environment.set(\"very_long_name\", \"8\".repeat(255)); // ajusta a tu límite si lo sabes\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token_user}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{very_long_name}}@example.com\",\r\n  \"username\": \"{{very_long_name}}\",\r\n  \"password\": \"123456\",\r\n  \"full_name\": \"Duplicated User\"\r\n}\r\n\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create User —  Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"No se puede crear un usuario duplicado o inválido\", function () {\r",
+											"    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+											"    const res = pm.response.json();\r",
+											"\r",
+											"});\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{admin_email}}\",\r\n  \"username\": \"{{admin_username}}\",\r\n  \"password\": \"{{admin_password}}\",\r\n  \"full_name\": \"{{admin_full_name}}\"\r\n}\r\n\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get",
+					"item": [
+						{
+							"name": "Get user",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"workout_template_id\", jsonData.id);\r",
+											"pm.test(\"201/200 mostrar\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get user Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"User not foundd\", () => pm.response.to.have.status(404));\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/id/99999",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"id",
+										"99999"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update",
+					"item": [
+						{
+							"name": "Update User Admin — Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(() => pm.response.to.have.status(200));\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"is_admin\": true\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/{{temp_admin_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"{{temp_admin_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update User Admin — Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"No se puede ascender a admin si el usuario no existe\", function () {\r",
+											"    pm.expect(pm.response.code).to.eql(404);\r",
+											"    const res = pm.response.json();\r",
+											"    pm.expect(res.detail).to.include(\"User not found\");\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"is_admin\": true\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/999999",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"999999"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Delete",
+					"item": [
+						{
+							"name": "Delete admin Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Usuario eliminado correctamente\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{ \"full_name\": \"User Updated {{$timestamp}}\" }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/{{temp_admin_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"{{temp_admin_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete admin Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"User not foundd\", () => pm.response.to.have.status(404));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{ \"full_name\": \"User Updated {{$timestamp}}\" }",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/999999",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"999999"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Workout Templates",
+					"item": [
+						{
+							"name": "Create",
+							"item": [
+								{
+									"name": "Create  Workout Template — Positive",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();\r",
+													"pm.environment.set(\"workout_template_id\", jsonData.id);\r",
+													"pm.test(\"201/200 creada\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+													"\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"Full Body {{$timestamp}}\",\r\n  \"description\": \"Rutina completa\",\r\n  \"is_public\": false,\r\n  \"exercises\": []\r\n}\r\n",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Create  Workout Template — Negative",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Rechazado por permisos\", () => {\r",
+													"  pm.expect([400,401,403]).to.include(pm.response.code);\r",
+													"  const j = pm.response.json();\r",
+													"  pm.expect(j.detail || \"\").to.match(/privileges|credentials|Not authenticated/i);\r",
+													"});\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"\",\r\n  \"description\": \"\",\r\n  \"is_public\": false,\r\n  \"exercises\": []\r\n}\r\n",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Create Workout Template — Edge",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 422 || pm.response.code === 400) {\r",
+													"  pm.test(\"Validación rechaza nombre extremo\", () => pm.expect([400,422]).to.include(pm.response.code));\r",
+													"} else {\r",
+													"  pm.test(\"Plantilla creada con nombre extremo\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+													"}\r",
+													"const res = pm.response.json();\r",
+													"pm.environment.set(\"admin_edge_template_id\", res.id);\r",
+													"console.log(\"Template creado con ID:\", res.id);\r",
+													"\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										},
+										{
+											"listen": "prerequest",
+											"script": {
+												"exec": [
+													"pm.environment.set(\"very_long_name\", \"8\".repeat(255)); // ajusta a tu límite si lo sabes\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"{{very_long_name}}\",\r\n  \"description\": \"description\",\r\n  \"is_public\": true,\r\n  \"exercises\": [ ]\r\n}\r\n",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Get",
+							"item": [
+								{
+									"name": "Get Workout Tempate",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();\r",
+													"pm.test(\"201/200 mostrar\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Get Workout Tempate Negative",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"User not foundd\", () => pm.response.to.have.status(404));\r",
+													"\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token_user}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/id/9999999",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"id",
+												"9999999"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Exercises",
+							"item": [
+								{
+									"name": "Create",
+									"item": [
+										{
+											"name": "Post  Template Exercises — Positive",
+											"event": [
+												{
+													"listen": "test",
+													"script": {
+														"exec": [
+															"var jsonData = pm.response.json();\r",
+															"pm.environment.set(\"template_exercise_id\", jsonData.id);\r",
+															"pm.test(\"Componente Agregado\", () => pm.response.to.have.status(200));\r",
+															""
+														],
+														"type": "text/javascript",
+														"packages": {},
+														"requests": {}
+													}
+												}
+											],
+											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "{{token}}",
+															"type": "string"
+														}
+													]
+												},
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n  \"exercise_id\": 4,\r\n  \"order_index\": 0,\r\n  \"suggested_sets\": 0,\r\n  \"suggested_reps\": 0,\r\n  \"suggested_weight\": 0,\r\n  \"suggested_duration\": 0\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}/exercises",
+													"host": [
+														"{{base_url}}"
+													],
+													"path": [
+														"api",
+														"admin",
+														"workout-templates",
+														"{{workout_template_id}}",
+														"exercises"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Post  Template Exercises — Edge",
+											"event": [
+												{
+													"listen": "test",
+													"script": {
+														"exec": [
+															"pm.test(\"Validación rechaza datos con tipo incorrecto\", () => pm.expect([400,422]).to.include(pm.response.code));\r",
+															"\r",
+															""
+														],
+														"type": "text/javascript",
+														"packages": {},
+														"requests": {}
+													}
+												}
+											],
+											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "{{token}}",
+															"type": "string"
+														}
+													]
+												},
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n  \"exercise_id\": \"tres\",\r\n  \"order_index\": \"primero\",\r\n  \"suggested_sets\": \"cinco\",\r\n  \"suggested_reps\": \"doce\",\r\n  \"suggested_weight\": \"pesado\",\r\n  \"suggested_duration\": \"un minuto\"\r\n}\r\n",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}/exercises",
+													"host": [
+														"{{base_url}}"
+													],
+													"path": [
+														"api",
+														"admin",
+														"workout-templates",
+														"{{workout_template_id}}",
+														"exercises"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Post  Template Exercises —  Negative",
+											"event": [
+												{
+													"listen": "test",
+													"script": {
+														"exec": [
+															"pm.test(\"User not foundd\", () => pm.response.to.have.status(404));\r",
+															""
+														],
+														"type": "text/javascript",
+														"packages": {},
+														"requests": {}
+													}
+												}
+											],
+											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "{{token}}",
+															"type": "string"
+														}
+													]
+												},
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n  \"exercise_id\": 2,\r\n  \"order_index\": 0,\r\n  \"suggested_sets\": 0,\r\n  \"suggested_reps\": 0,\r\n  \"suggested_weight\": 0,\r\n  \"suggested_duration\": 0\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{base_url}}/api/admin/workout-templates/99999999/exercises",
+													"host": [
+														"{{base_url}}"
+													],
+													"path": [
+														"api",
+														"admin",
+														"workout-templates",
+														"99999999",
+														"exercises"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Delete exercise",
+									"item": [
+										{
+											"name": "Delete exercises Positive",
+											"event": [
+												{
+													"listen": "test",
+													"script": {
+														"exec": [
+															"pm.test(\"exercises eliminado correctamente\", () => pm.response.to.have.status(200));\r",
+															"\r",
+															""
+														],
+														"type": "text/javascript",
+														"packages": {},
+														"requests": {}
+													}
+												}
+											],
+											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "{{token}}",
+															"type": "string"
+														}
+													]
+												},
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}/exercises/{{template_exercise_id}}",
+													"host": [
+														"{{base_url}}"
+													],
+													"path": [
+														"api",
+														"admin",
+														"workout-templates",
+														"{{workout_template_id}}",
+														"exercises",
+														"{{template_exercise_id}}"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Delete exercises Negative",
+											"event": [
+												{
+													"listen": "test",
+													"script": {
+														"exec": [
+															"pm.test(\"exercises not foundd\", () => pm.response.to.have.status(404));\r",
+															"\r",
+															"\r",
+															"\r",
+															""
+														],
+														"type": "text/javascript",
+														"packages": {},
+														"requests": {}
+													}
+												}
+											],
+											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "{{token}}",
+															"type": "string"
+														}
+													]
+												},
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}/exercises/999999",
+													"host": [
+														"{{base_url}}"
+													],
+													"path": [
+														"api",
+														"admin",
+														"workout-templates",
+														"{{workout_template_id}}",
+														"exercises",
+														"999999"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "Update",
+							"item": [
+								{
+									"name": "Update Workout Template Positive",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"201/200 creada\", () => pm.expect([200,201]).to.include(pm.response.code));"
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "PUT",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"Press de banca\",\r\n  \"description\": \"El press banca trabaja principalmente el pectoral mayor, pero es un ejercicio compuesto que involucra otros músculos como los tríceps y los deltoides anteriores (parte frontal del hombro).\"\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"{{workout_template_id}}"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Update Workout Template Negative",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"User not foundd\", () => pm.response.to.have.status(404));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "PUT",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"Press de banca\"\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/999999",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"999999"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Update Workout Template Edge",
+									"event": [
+										{
+											"listen": "prerequest",
+											"script": {
+												"exec": [
+													"pm.environment.set(\"very_long_name\", \"8\".repeat(255)); // ajusta a tu límite si lo sabes\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										},
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 422 || pm.response.code === 400) {\r",
+													"  pm.test(\"Validación rechaza nombre extremo\", () => pm.expect([400,422]).to.include(pm.response.code));\r",
+													"} else {\r",
+													"  pm.test(\"Plantilla creada con nombre extremo\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+													"}"
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token_user}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "PUT",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n  \"name\": \"Press de banca\"\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"{{workout_template_id}}"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Delete",
+							"item": [
+								{
+									"name": "Delete templates Positive",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Template eliminado correctamente\", function () {\r",
+													"    pm.expect(pm.response.code).to.eql(200);\r",
+													"    const res = pm.response.json();\r",
+													"    pm.expect(res.message).to.include(\"deleted\");\r",
+													"});\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "DELETE",
+										"header": [],
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"{{workout_template_id}}"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Delete templates Negative",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"workout-templates not foundd\", () => pm.response.to.have.status(404));\r",
+													"\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{token}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "DELETE",
+										"header": [],
+										"url": {
+											"raw": "{{base_url}}/api/admin/workout-templates/999999",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"admin",
+												"workout-templates",
+												"999999"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Setup for workouts",
+					"item": [
+						{
+							"name": "Login as example admin",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token\", jsonData.access_token); \r",
+											"pm.test(() => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{email_admin}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{password_admin}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create new user",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"temp_admin_id\", jsonData.id);\r",
+											"pm.test(\"201/200 creada\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"const userUuid = pm.variables.replaceIn(\"{{$guid}}\");",
+											"",
+											"pm.environment.set(\"temp_admin_username\", userUuid);",
+											"pm.environment.set(\"temp_admin_email\", `${userUuid}@gmail.com`);",
+											"pm.environment.set(\"temp_admin_password\", userUuid);",
+											"pm.environment.set(\"temp_admin_full_name\", userUuid);",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"email\": \"{{temp_admin_email}}\",\r\n  \"username\": \"{{temp_admin_username}}\",\r\n  \"password\": \"{{temp_admin_password}}\",\r\n  \"full_name\": \"{{temp_admin_full_name}}\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Set as admin",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(() => pm.response.to.have.status(200));\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"is_admin\": true\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/users/{{temp_admin_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"users",
+										"{{temp_admin_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Login as new admin",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"token\", jsonData.access_token); \r",
+											"pm.test(() => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "email",
+											"value": "{{temp_admin_email}}",
+											"type": "text"
+										},
+										{
+											"key": "password",
+											"value": "{{temp_admin_password}}",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{base_url}}/api/auth/login",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create workout template",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"workout_template_id\", jsonData.id);\r",
+											"pm.test(\"201/200 creada\", () => pm.expect([200,201]).to.include(pm.response.code));\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Full Body {{$timestamp}}\",\r\n  \"description\": \"Rutina completa\",\r\n  \"is_public\": false,\r\n  \"exercises\": []\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/workout-templates",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"workout-templates"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create template exercise",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"template_exercise_id\", jsonData.id);\r",
+											"pm.test(\"Componente Agregado\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"exercise_id\": 4,\r\n  \"order_index\": 0,\r\n  \"suggested_sets\": 0,\r\n  \"suggested_reps\": 0,\r\n  \"suggested_weight\": 0,\r\n  \"suggested_duration\": 0\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/admin/workout-templates/{{workout_template_id}}/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"admin",
+										"workout-templates",
+										"{{workout_template_id}}",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "{{token}}",
+								"type": "string"
+							}
+						]
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {},
+								"exec": [
+									""
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {},
+								"exec": [
+									""
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Exercises",
+			"item": [
+				{
+					"name": "Create Exercise",
+					"item": [
+						{
+							"name": "Positive Cases",
+							"item": [
+								{
+									"name": "Positive 1",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										},
+										{
+											"listen": "prerequest",
+											"script": {
+												"packages": {},
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Press de Banca\",\r\n    \"description\": \"Ejercicio fundamental para pecho\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Pecho\",\r\n    \"equipment\": \"Barra olímpica\",\r\n    \"instructions\": \"1. Acostarse en el banco\\n2. Agarrar la barra\\n3. Bajar controlado al pecho\\n4. Empujar hacia arriba\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 2",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Sentadilla (Squat)\",\r\n    \"description\": \"Movimiento compuesto para piernas y glúteos\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Piernas\",\r\n    \"equipment\": \"Barra / Mancuernas\",\r\n    \"instructions\": \"1. Colocar la barra sobre los trapecios\\n2. Flexionar rodillas manteniendo espalda recta\\n3. Bajar hasta paralelo o según movilidad\\n4. Subir empujando con los talones\",\r\n    \"is_active\": true\r\n  }",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 3",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Sentadilla (Squat)\",\r\n    \"description\": \"Movimiento compuesto para piernas y glúteos\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Piernas\",\r\n    \"equipment\": \"Barra / Mancuernas\",\r\n    \"instructions\": \"1. Colocar la barra sobre los trapecios\\n2. Flexionar rodillas manteniendo espalda recta\\n3. Bajar hasta paralelo o según movilidad\\n4. Subir empujando con los talones\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 4",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Peso Muerto (Deadlift)\",\r\n    \"description\": \"Trabajo de cadena posterior: espalda baja y femorales\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Espalda baja / Piernas\",\r\n    \"equipment\": \"Barra\",\r\n    \"instructions\": \"1. Posición de pies a la anchura de hombros\\n2. Agarrar la barra con agarre mixto o prono\\n3. Mantener espalda neutra y levantar extendiendo caderas\\n4. Bajar controlado\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 5",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Press Militar\",\r\n    \"description\": \"Fortalece hombros y parte superior del tronco\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Hombros\",\r\n    \"equipment\": \"Barra / Mancuernas\",\r\n    \"instructions\": \"1. Sentado o de pie con core activo\\n2. Empujar la carga por encima de la cabeza\\n3. Controlar descenso hasta altura de hombros\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 6",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "  {\r\n    \"name\": \"Saltos con cuerda (Jump Rope)\",\r\n    \"description\": \"Ejercicio pliométrico y cardiovascular\",\r\n    \"exercise_type\": \"TIME_BASED\",\r\n    \"muscle_group\": \"Full body / Cardio\",\r\n    \"equipment\": \"Cuerda\",\r\n    \"instructions\": \"1. Sujetar la cuerda con firmeza\\n2. Realizar saltos continuos por el tiempo establecido\\n3. Mantener ritmo y respiración controlada\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 7",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Plancha (Plank)\",\r\n    \"description\": \"Ejercicio isométrico para core\",\r\n    \"exercise_type\": \"TIME_BASED\",\r\n    \"muscle_group\": \"Core\",\r\n    \"equipment\": \"Ninguno\",\r\n    \"instructions\": \"1. Colocarse en posición de antebrazos\\n2. Mantener cuerpo alineado\\n3. Sostener la posición durante el tiempo indicado\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 8",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Burpees\",\r\n    \"description\": \"Ejercicio cardiovascular y de cuerpo completo\",\r\n    \"exercise_type\": \"TIME_BASED\",\r\n    \"muscle_group\": \"Full body\",\r\n    \"equipment\": \"Ninguno\",\r\n    \"instructions\": \"1. Desde pie pasar a posición de flexión\\n2. Realizar una flexión\\n3. Saltar hacia adelante y levantarse con salto explosivo\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 9",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Curl de Bíceps\",\r\n    \"description\": \"Aíslan los bíceps braquiales\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Bíceps\",\r\n    \"equipment\": \"Mancuernas / Barra\",\r\n    \"instructions\": \"1. De pie con codos pegados al torso\\n2. Flexionar codo subiendo la mancuerna\\n3. Bajar controlado\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Positive 10",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+													"    var jsonData = pm.response.json();\r",
+													"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+													"}\r",
+													"\r",
+													"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+													""
+												],
+												"type": "text/javascript",
+												"packages": {},
+												"requests": {}
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer"
+										},
+										"method": "POST",
+										"header": [
+											{
+												"key": "Authorization",
+												"value": "Bearer {{token}}",
+												"type": "text"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\r\n    \"name\": \"Press de Banca\",\r\n    \"description\": \"Ejercicio fundamental para pecho\",\r\n    \"exercise_type\": \"WEIGHT_BASED\",\r\n    \"muscle_group\": \"Pecho\",\r\n    \"equipment\": \"Barra olímpica\",\r\n    \"instructions\": \"1. Acostarse en el banco\\n2. Agarrar la barra\\n3. Bajar controlado al pecho\\n4. Empujar hacia arriba\",\r\n    \"is_active\": true\r\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{base_url}}/api/exercises",
+											"host": [
+												"{{base_url}}"
+											],
+											"path": [
+												"api",
+												"exercises"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201 || pm.response.code === 200) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"last_exercise\", jsonData.id);\r",
+											"}\r",
+											"\r",
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"A\",\r\n  \"exercise_type\": \"\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Exercises",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": ""
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises?skip=0&limit=15",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "0"
+										},
+										{
+											"key": "limit",
+											"value": "15"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises?skip=-1&limit=-1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "-1"
+										},
+										{
+											"key": "limit",
+											"value": "-1"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises?skip=-1&limit=1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "-1"
+										},
+										{
+											"key": "limit",
+											"value": "1"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get exercise",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises/{{last_exercise}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"{{last_exercise}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(404));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises/-1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"-1"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update exercise",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Zancadas (Lunges)\",\r\n  \"description\": \"Ejercicio para piernas que trabaja cuádriceps, glúteos e isquiotibiales\",\r\n  \"exercise_type\": \"WEIGHT_BASED\",\r\n  \"muscle_group\": \"Piernas\",\r\n  \"equipment\": \"Mancuernas (opcional)\",\r\n  \"instructions\": \"1. Mantener el torso erguido\\n2. Dar un paso largo hacia adelante\\n3. Flexionar ambas rodillas hasta que la rodilla trasera casi toque el suelo\\n4. Empujar con la pierna delantera para volver a la posición inicial\\n5. Alternar piernas\",\r\n  \"is_active\": true\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises/{{last_exercise}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"{{last_exercise}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Zancadas (Lunges)\",\r\n  \"descriptions\": \"Ejercicio para piernas que trabaja cuádriceps, glúteos e isquiotibiales\",\r\n  \"exercise_type\": \"WEIGHT_BASEDDDDDDDD\",\r\n  \"equipment\": \"Mancuernas (opcional)\",\r\n  \"instructions\": \"1. Mantener el torso erguido\\n2. Dar un paso largo hacia adelante\\n3. Flexionar ambas rodillas hasta que la rodilla trasera casi toque el suelo\\n4. Empujar con la pierna delantera para volver a la posición inicial\\n5. Alternar piernas\",\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises/{{last_exercise}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"{{last_exercise}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\": \"Press de Banca\",\r\n    \"description\": \"Ejercicio fundamental para pecho\",\r\n    \"exercise_type\": \"Other\",\r\n    \"muscle_group\": \"Pecho\",\r\n    \"equipment\": \"Barra olímpica\",\r\n    \"instructions\": \"1. Acostarse en el banco\\n2. Agarrar la barra\\n3. Bajar controlado al pecho\\n4. Empujar hacia arriba\",\r\n    \"is_active\": false\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/exercises/{{last_exercise}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"{{last_exercise}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Delete exercise",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.environment.set(\"last_exercise\", String(parseInt(pm.environment.get(\"last_exercise\"), 10) - 1));\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises/{{last_exercise}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"{{last_exercise}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 404 (not found)\", () => pm.response.to.have.status(404));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises/-1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"-1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 404 (not found)\", () => pm.response.to.have.status(404));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/exercises/99999999",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"exercises",
+										"99999999"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Workouts",
+			"item": [
+				{
+					"name": "Get Workout Templates",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates?skip=0&limit=10",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "0"
+										},
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates?skip=-1000&limit=10",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "-1000"
+										},
+										{
+											"key": "limit",
+											"value": "10"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (forbidden)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Workout Template",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/{{workout_template_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"{{workout_template_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/asdasd",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"asdasd"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 404 (not found)\", () => pm.response.to.have.status(404));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/0",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"0"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST Workout From Template",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_admin\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Workout temaplate 1\",\r\n  \"template_id\": {{workout_template_id}},\r\n  \"notes\": \"example notes\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/{{workout_template_id}}/create-workout",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"{{workout_template_id}}",
+										"create-workout"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (bad)\", () => pm.response.to.have.status(400));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/{{workout_template_id}}/create-workout",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"{{workout_template_id}}",
+										"create-workout"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{ \r\n  \"name\": null,\r\n  \"template_id\": null,\r\n  \"notes\": \"example notes\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/templates/null/create-workout",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"templates",
+										"null",
+										"create-workout"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "GET Active Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/active",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"active"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (unhautorized)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "asdasdasd",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/active",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"active"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 404 (not found)\", () => pm.response.to.have.status(404));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token_user}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "",
+										"value": "",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/active",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"active"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Complete Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/complete",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"complete"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/asd/complete",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"asd",
+										"complete"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token_user}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/complete",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"complete"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_admin\", jsonData.id);  \r",
+											"}\r",
+											"\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Workout template perso\",\r\n  \"template_id\": {{workout_template_id}},\r\n  \"notes\": \"example notes\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (bad request)\", () => pm.response.to.have.status(400));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (validation error)\", () => pm.response.to.have.status(400));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_user}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Entreno de prueba\",\r\n  \"template_id\": {{workout_template_id}},\r\n  \"notes\": \"Sesión inicial\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Workouts",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (unhautorized)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}a",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Delete Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/asdasd",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"asdasd"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 404 (not found)\", () => pm.response.to.have.status(404));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST Workout (aux)",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_admin\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Workout template perso\",\r\n  \"template_id\": {{workout_template_id}},\r\n  \"notes\": \"example notes\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_aux\", jsonData.id);  \r",
+											"}\r",
+											"\r",
+											"pm.test(\"Expected status 422 (bad request)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 400 (validation error)\", () => pm.response.to.have.status(400));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_user}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Entreno de prueba\",\r\n  \"template_id\": {{workout_template_id}},\r\n  \"notes\": \"Sesión inicial\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										""
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Workout History",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/history",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"history"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/history?skip=asdasd",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"history"
+									],
+									"query": [
+										{
+											"key": "skip",
+											"value": "asdasd"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/workouts/history",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"history"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Workout a base de plantilla\",\r\n  \"notes\": \"bastante agotador\",\r\n  \"completed_at\": null\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/iasdjnkasd",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"iasdjnkasd"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (unauthorized)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Workout a base de plantilla\",\n  \"notes\": \"bastante agotador\",\n  \"completed_at\": null\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Read Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/aksjdnasd",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"aksjdnasd"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Add Exercise To Workout",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_exercise_id_aux\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"exercise_id\": 5,\r\n  \"order_index\": 1,\r\n  \"notes\": \"Calentamiento: series ligeras\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Edge",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_exercise_id_aux\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 422 (validation error)\", () => pm.response.to.have.status(422));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"exercise_id\": 2,\r\n  \"order_index\": 1,\r\n  \"notes\": \"Calentamiento: series ligeras\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/asdlkjansdajknsd/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"asdlkjansdajknsd",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"exercise_id\": 5,\r\n  \"order_index\": 1,\r\n  \"notes\": \"Calentamiento: series ligeras\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Add Set To Exercise",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();\r",
+											"pm.environment.set(\"set_id\", jsonData.id);  \r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"set_number\": 2,\r\n  \"reps\": 2,\r\n  \"weight\": 2,\r\n  \"duration\": 2,\r\n  \"rest_duration\": 2,\r\n  \"completed\": false\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"set_number\": 2,\r\n  \"reps\": 2,\r\n  \"weight\": 2,\r\n  \"duration\": 2,\r\n  \"rest_duration\": 2,\r\n  \"completed\": false\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update Exercise Set",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_aux\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"set_number\": 3\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets/{{set_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets",
+										"{{set_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"set_number\": 3\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets/{{set_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets",
+										"{{set_id}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Delete Exercise Set",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code >= 200 && pm.response.code < 300) {\r",
+											"    var jsonData = pm.response.json();\r",
+											"    pm.environment.set(\"workout_id_aux\", jsonData.id);  \r",
+											"}\r",
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets/{{set_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets",
+										"{{set_id}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/sets/{{set_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"sets",
+										"{{set_id}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Exercise Progression",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/progression/{{workout_exercise_id_aux}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"progression",
+										"{{workout_exercise_id_aux}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_aux}}/progression/{{workout_exercise_id_aux}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_aux}}",
+										"progression",
+										"{{workout_exercise_id_aux}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Upadate Workout Notes",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"notes\": \"what sus\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/notes",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"notes"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"notes\": \"what sus\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/notes",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"notes"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Upadate Exercises Notes",
+					"item": [
+						{
+							"name": "Positive",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 200 (ok)\", () => pm.response.to.have.status(200));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token_aux}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"notes\": \"what sus\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/notes",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"notes"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Negative",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Expected status 403 (validation error)\", () => pm.response.to.have.status(403));"
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"notes\": \"what sus\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{base_url}}/api/workouts/{{workout_id_admin}}/exercises/{{workout_exercise_id_aux}}/notes",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"api",
+										"workouts",
+										"{{workout_id_admin}}",
+										"exercises",
+										"{{workout_exercise_id_aux}}",
+										"notes"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {},
+						"exec": [
+							""
+						]
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					"pm.environment.set(\"username_admin\", \"admin\");",
+					"pm.environment.set(\"email_admin\", \"admin@example.com\");",
+					"pm.environment.set(\"password_admin\", \"admin123\");",
+					"pm.environment.set(\"full_name_admin\", \"System Administrator\");",
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

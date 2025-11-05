@@ -4,7 +4,7 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    container_name: db
+    container_name: workouts_db
     env_file:
       - ./workouts_udec_backend/.env
     volumes:
@@ -22,7 +22,7 @@ services:
       context: ./workouts_udec_backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    container_name: backend
+    container_name: workouts_backend
     ports:
       - "8000:8000"
     env_file:
@@ -44,7 +44,7 @@ services:
       context: ./workouts_udec_frontend
       dockerfile: Dockerfile
     restart: unless-stopped
-    container_name: frontend
+    container_name: workouts_frontend
     ports:
       - "5173:80"
     depends_on:
@@ -52,6 +52,17 @@ services:
         condition: service_healthy
     networks:
       - frontend
+
+  newman:
+    build:
+      context: .
+      dockerfile: newman.Dockerfile
+    container_name: workouts_newman
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - backend
 
 networks:
   backend:
