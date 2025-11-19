@@ -1,4 +1,4 @@
-import api, { type Workout } from "@/api";
+import {api, type Workout } from "@/api";
 import ArrowRight from "@/assets/arrow-right.svg";
 import Calendar from "@/assets/calendar.svg";
 import Clipboard from "@/assets/clipboard.svg";

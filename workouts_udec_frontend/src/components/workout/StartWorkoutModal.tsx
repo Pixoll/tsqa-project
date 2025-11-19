@@ -1,4 +1,5 @@
-import api, { type WorkoutTemplate } from "@/api";
+import { api } from "@/api";
+import  { type WorkoutTemplate } from "@/api";
 import Exit from "@/assets/exit.svg";
 import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
 import { type JSX, useEffect, useState } from "react";

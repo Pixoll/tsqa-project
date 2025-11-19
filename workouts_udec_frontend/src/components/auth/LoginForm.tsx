@@ -16,7 +16,7 @@ export default function LoginForm(): JSX.Element {
     setLoading(true);
 
     try {
-      const result = await login({ username: email, password });
+      const result = await login({ email, password });
 
       if (result.ok) {
         await navigate("/dashboard");

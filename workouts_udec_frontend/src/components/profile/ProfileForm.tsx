@@ -1,4 +1,5 @@
-import api, { type User } from "@/api";
+import { api } from "@/api";
+import { type User } from "@/api";
 import { config } from "@/config";
 import { useAuth } from "@/context/AuthContext";
 import { type ChangeEvent, type FormEvent, type JSX, useEffect, useState } from "react";
@@ -75,7 +76,7 @@ export default function ProfileForm(): JSX.Element {
       // If changing password, verify current password first
       if (formData.newPassword && formData.currentPassword) {
         const result = await login({
-          username: user.username,
+          email: user.email,
           password: formData.currentPassword,
         });
 

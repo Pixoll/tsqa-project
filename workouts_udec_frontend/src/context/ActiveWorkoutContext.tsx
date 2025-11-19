@@ -1,4 +1,6 @@
-import api, {
+import { api } from "@/api";
+
+import  {
   type ExerciseSetCreate,
   type ExerciseSetUpdate,
   type Result,

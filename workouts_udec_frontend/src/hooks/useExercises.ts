@@ -1,4 +1,4 @@
-import api, { type Exercise, type ExerciseCreate, type ExerciseUpdate, type Result } from "@/api";
+import  {api, type Exercise, type ExerciseCreate, type ExerciseUpdate, type Result } from "@/api";
 import { useCallback, useEffect, useState } from "react";
 
 type UseExercisesReturn = {

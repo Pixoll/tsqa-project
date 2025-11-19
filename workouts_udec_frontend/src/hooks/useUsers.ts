@@ -1,4 +1,4 @@
-import api, { type Result, type User, type UserCreate, type UserUpdate } from "@/api";
+import {api, type Result, type User, type UserCreate, type UserUpdate } from "@/api";
 import { useCallback, useEffect, useState } from "react";
 
 type UseUsersReturn = {

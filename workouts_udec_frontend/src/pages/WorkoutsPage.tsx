@@ -1,4 +1,4 @@
-import api, { type WorkoutTemplate } from "@/api";
+import { api, type WorkoutTemplate } from "@/api";
 import Clipboard from "@/assets/clipboard.svg";
 import Exit from "@/assets/exit.svg";
 import Lightning from "@/assets/lightning.svg";

@@ -1,4 +1,6 @@
-import api, {
+import { api } from "@/api";
+
+import  {
   type BodyLoginAccessTokenApiAuthLoginPost as LoginCredentials,
   type Result,
   type User,
@@ -131,7 +133,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
 
       // Try to auto-login, but don't fail if it doesn't work
       try {
-        return await login({ username: userData.email, password: userData.password });
+        return await login({ email: userData.email, password: userData.password });
       } catch (loginError) {
         // Registration succeeded, but auto-login failed
         // User can manually log in instead, send as succeeded to not show error

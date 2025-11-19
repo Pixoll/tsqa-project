@@ -1,4 +1,6 @@
-import api, { type Exercise, type WorkoutTemplate, type WorkoutTemplateExercise, } from "@/api";
+import { api } from "@/api";
+
+import { type Exercise, type WorkoutTemplate, type WorkoutTemplateExercise, } from "@/api";
 import ArrowDown from "@/assets/arrow-down.svg";
 import ArrowUp from "@/assets/arrow-up.svg";
 import Exit from "@/assets/exit.svg";
@@ -176,7 +178,7 @@ export default function WorkoutTemplateModal({
         suggested_weight: result.data.suggested_weight,
         suggested_duration: result.data.suggested_duration,
         notes: result.data.notes ?? "",
-        created_at: result.data.created_at || new Date().toISOString(),
+        created_at: result.data.created_at,
         updated_at: result.data.updated_at ?? new Date().toISOString()
       };
 
