@@ -9,9 +9,9 @@ export type ClientOptions = {
  */
 export type BodyLoginAccessTokenApiAuthLoginPost = {
     /**
-     * Username
+     * Email
      */
-    username: string;
+    email: string;
     /**
      * Password
      */
@@ -135,7 +135,7 @@ export type ExerciseSet = {
     /**
      * Created At
      */
-    created_at: string;
+    created_at?: string | null;
     /**
      * Updated At
      */
@@ -348,6 +348,10 @@ export type UserUpdate = {
      * Full Name
      */
     full_name?: string | null;
+    /**
+     * Is Admin
+     */
+    is_admin?: boolean | null;
 };
 
 /**
@@ -587,7 +591,7 @@ export type WorkoutTemplateExercise = {
     /**
      * Created At
      */
-    created_at: string;
+    created_at?: string | null;
     /**
      * Updated At
      */

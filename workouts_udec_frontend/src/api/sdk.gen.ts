@@ -244,7 +244,7 @@ export const createWorkoutFromTemplateApiWorkoutsTemplatesTemplateIdCreateWorkou
 /**
  * Read Workouts
  *
- * Obtiene los entrenamientos activos del usuario actual.
+ * Obtiene todos los entrenamientos del usuario actual (historial).
  */
 export const readWorkoutsApiWorkoutsGet = <ThrowOnError extends boolean = false>(options?: Options<ReadWorkoutsApiWorkoutsGetData, ThrowOnError>) => {
     return (options?.client ?? client).get<ReadWorkoutsApiWorkoutsGetResponses, ReadWorkoutsApiWorkoutsGetErrors, ThrowOnError>({
