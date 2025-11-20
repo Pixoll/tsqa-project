@@ -46,7 +46,7 @@ services:
     restart: unless-stopped
     container_name: workouts_frontend
     ports:
-      - "5173:80"
+      - "5173:4173"
     depends_on:
       backend:
         condition: service_healthy
