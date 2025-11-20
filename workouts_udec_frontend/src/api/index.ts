@@ -22,7 +22,6 @@ export type Result<T> = {
 
 client.setConfig({
   baseURL: config.apiBaseUrl,
-  withCredentials: true,
   auth: () => localStorage.getItem(config.tokenStorageKey) ?? "",
 });
 
