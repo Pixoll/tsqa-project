@@ -19,7 +19,7 @@ export default function LoginForm(): JSX.Element {
       const result = await login({ email, password });
 
       if (result.ok) {
-        await navigate("/dashboard");
+        navigate("/dashboard");
       } else {
         setError(result.error ?? "Login failed");
       }
