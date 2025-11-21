@@ -102,8 +102,8 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
         };
       }
 
-      localStorage.setItem(config.userStorageKey, JSON.stringify(user));
-      setUser(user);
+      localStorage.setItem(config.userStorageKey, JSON.stringify(userResult.data));
+      setUser(userResult.data);
 
       return {
         ok: true,
