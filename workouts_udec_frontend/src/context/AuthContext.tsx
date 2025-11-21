@@ -120,7 +120,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
 
   const register = async (userData: UserCreate): Promise<Result<undefined>> => {
     try {
-      const registerResult = await api.createUserApiAdminUsersPost({
+      const registerResult = await api.createUserOpenApiUsersRegisterPost({
         body: userData,
       });
 
