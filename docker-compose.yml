@@ -3,12 +3,10 @@ version: "3.9"
 services:
   db:
     image: postgres:16-alpine
-    restart: unless-stopped
-    container_name: workouts_db
     env_file:
       - ./workouts_udec_backend/.env
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 10s
@@ -21,8 +19,6 @@ services:
     build:
       context: ./workouts_udec_backend
       dockerfile: Dockerfile
-    restart: unless-stopped
-    container_name: workouts_backend
     ports:
       - "8000:8000"
     env_file:
@@ -43,8 +39,6 @@ services:
     build:
       context: ./workouts_udec_frontend
       dockerfile: Dockerfile
-    restart: unless-stopped
-    container_name: workouts_frontend
     ports:
       - "5173:4173"
     depends_on:
@@ -53,17 +47,6 @@ services:
     networks:
       - frontend
 
-  newman:
-    build:
-      context: .
-      dockerfile: newman.Dockerfile
-    container_name: workouts_newman
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - backend
-
 networks:
   backend:
     driver: bridge
@@ -71,4 +54,4 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  db:
