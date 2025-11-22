@@ -241,7 +241,7 @@ class CRUDWorkout(CRUDBase[Workout, WorkoutCreate, WorkoutUpdate]):
             workout_id=workout_id,
             exercise_id=exercise_data.exercise_id,
             order_index=exercise_data.order_index,
-            notes=exercise_data.notes
+            notes=exercise_data.notes if hasattr(exercise_data, "notes") else None
         )
         db.add(workout_exercise)
         db.flush()
