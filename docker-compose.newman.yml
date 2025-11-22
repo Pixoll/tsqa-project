@@ -33,19 +33,6 @@ services:
       retries: 5
     networks:
       - backend
-      - frontend
-
-  frontend:
-    build:
-      context: ./workouts_udec_frontend
-      dockerfile: Dockerfile
-    ports:
-      - "5173:4173"
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - frontend
 
   newman:
     build:
@@ -59,8 +46,6 @@ services:
 
 networks:
   backend:
-    driver: bridge
-  frontend:
     driver: bridge
 
 volumes:
