@@ -13,10 +13,8 @@ export class LayoutNavbar {
   constructor(page: Page) {
     this.page = page;
     
-    // Texto titulo
     this.appTitle = page.locator('h1', { hasText: /Workout Tracker/i });
     
-    // Urls de navegación
     this.dashboardLink = page.getByRole('link', { name: /Dashboard/i });
     this.profileLink = page.getByRole('link', { name: /Profile/i });
     this.workoutsLink = page.getByRole('link', { name: /Workouts/i });
@@ -25,7 +23,6 @@ export class LayoutNavbar {
     this.logoutButton = page.getByRole('button', { name: /Logout/i });
   }
   
-  // Métodos de navegación
   async goToDashboard() {
     await this.dashboardLink.click();
     await this.page.waitForURL(/.*dashboard/);

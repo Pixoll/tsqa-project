@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests/specs',
+  testDir: './workouts_udec_frontend/tests',
   timeout: 30000,
   retries: 1,
   use: {
