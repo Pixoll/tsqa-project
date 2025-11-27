@@ -35,10 +35,140 @@ En la carpeta `workouts_udec_frontend/tests` encontrarás la siguiente organizac
 
 ---
 
+## Cobertura de pruebas
+
+Esta sección cubre cada archivo de pruebas, qué flujo automatiza y qué elementos de la interfaz se validan. Cada una corresponde a un conjunto de escenarios ejecutados mediante Page Objects diseñados específicamente para cada pantalla del proyecto.
+
+### 1. login.spec.ts — Autenticación de usuarios
+
+Valida todos los flujos de autenticación para usuarios y administradores.
+
+- Flujo general
+  Carga correcta del formulario de login.
+  Interacción con inputs y envío del formulario.
+  Validación de éxito o error según la operación.
+
+- Casos cubiertos
+  Login exitoso:
+    - Completa email y contraseña válidos.
+    - Verifica que la aplicación redirige a `/dashboard`.
+  Login fallido:
+    - Email inexistente.
+    - Contraseña incorrecta.
+    - Muestra mensajes de error.
+  Validación de campos:
+    - Campos vacíos.
+    - Formato de email inválido.
+
+---
+
+### 2. register.spec.ts — Registro de cuentas
+Valida el flujo completo de registro, la verificación de campos y las restricciones del backend.
+
+- Flujo general
+  Función completa del formulario de registro.
+  Validaciones del frontend.
+  Validaciones del backend.
+
+- Casos cubiertos
+  Registro exitoso:
+    - Completa todos los campos correctamente.
+    - Verifica que aparece un mensaje de éxito.
+  Email ya registrado:
+    - Intenta registrar un email existente.
+    - Se muestra un mensaje de error.
+  Contraseñas no coinciden:
+    - Las contraseñas no coinciden.
+    - Se muestra un mensaje de error.
+
+---
+
+### 3. dashboard.spec.ts — Panel principal del usuario
+Verifica la accesibilidad del dashboard, su contenido y los flujos iniciales del usuario.
+
+- Flujo general
+  Redirección automática al dashboard después del login.
+  Lectura de elementos visibles del Navbar.
+  Comprobación de que los permisos que modifican la interfaz.
+  Validación de éxito o error según la operación.
+
+- Casos cubiertos
+  Para usuarios:
+    - Login a su cuenta usuarios.
+    - Verificación de elementos visibles según su rol.
+    - Navegación hacia el perfil mediante el botón View Profile.
+    - Apertura y cierre del modal Start Workout.
+  Para administradores:
+    - Login a su cuenta administrador.
+    - Verificación de Admin Panel visible.
+    - Navegación hacia /admin.
+    - Navegación hacia el perfil mediante el botón View Profile.
+    - Apertura y cierre del modal Start Workout.
+
+---
+
+### 4. profile.spec.ts — Gestión del perfil de usuario
+Simula cambios en los datos de la cuenta del usuario.
+
+- Flujo general
+  Inicio de sesión como usuario.
+  Navegación hacia el perfil.
+  Interacción de los campos correspondiente.
+  Validación de éxito o error según la operación.
+
+- Casos cubiertos
+  Edición de datos personales:
+    - Nombre de usuario.
+    - Nombre completo
+    - Email.
+    - Contraseña.
+  Cambio de contraseña fallido:
+    - Contraseña actual incorrecta.
+    - Contraseña nueva no coinciden con la de confirmacion.
+  Persistencia de cambios:
+    - Tras actualizar datos, se muestra mensaje de éxito.
+    - Se verifica que el backend devuelve los datos nuevos.
+
+---
+
+
+### 5. admin.spec.ts — Panel de administración
+Cubre todas las herramientas avanzadas para administradores como gestión de usuarios, ejercicios y plantillas.
+
+- Flujo general
+  Inicio de sesión como administrador.
+  Acceso al panel mediante el Navbar.
+  Navegación entre pestañas: 
+    - Usuarios
+    - Ejercicios
+    - Plantillas.
+  Interacción de los campos correspondiente.
+  Validación de éxito o error según la operación.
+
+- Casos cubiertos
+  Gestión de Usuarios:
+    - Crear nuevo usuario.
+    - Editar usuario.
+    - Eliminar usuario.
+    - Filtrar usuarios por nombre email rol o estado.
+    - Limpiar filtros y verificar que mostra todos los registros.
+  Gestión de Ejercicios:
+    - Crear ejercicio en una lista nueva
+    - Crear ejercicio en una lista existente
+    - Filtrar Filtrar ejercicios por nombre, tipo de ejercicio o grupo muscular.
+  Gestión de Plantillas:
+    - Crear plantilla.
+    - Añadir ejercicios.
+    - Filtrar plantillas
+    - Eliminar o editar
+
+---
 ## Requisitos previos
 
+Antes de ejecutar o depurar las pruebas automatizadas del frontend, asegúrate de cumplir con los siguientes requisitos:
+
 - Node.js (versión recomendada por el proyecto)
-- npm o yarn
+- Instala las dependencias del frontend npm o yarn
 - Playwright instalado como dependencia del proyecto
 - (Opcional) Docker, si el proyecto ofrece contenedores para la API o el frontend
 
