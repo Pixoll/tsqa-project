@@ -27,6 +27,7 @@ type ActiveWorkoutContextType = {
   workoutTimer: number; // seconds since workout started
 
   // Actions
+  loadActiveWorkout: () => Promise<void>;
   startWorkout: (workoutData: WorkoutCreate) => Promise<Result<undefined>>;
   startWorkoutFromTemplate: (templateId: number, workoutData: WorkoutCreate) => Promise<Result<undefined>>;
   completeWorkout: () => Promise<Result<undefined>>;
@@ -69,7 +70,16 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
   const [workoutTimer, setWorkoutTimer] = useState(0);
   const [timerInterval, setTimerInterval] = useState<number | null>(null);
 
-  const loadActiveWorkout = useEffectEvent(async () => {
+  const calculateTimer = useCallback((workout: Workout) => {
+    if (workout.started_at) {
+      const startTime = new Date(workout.started_at).getTime();
+      const currentTime = new Date().getTime();
+      const elapsedSeconds = Math.floor((currentTime - startTime) / 1000);
+      setWorkoutTimer(elapsedSeconds);
+    }
+  }, []);
+
+  const loadActiveWorkout = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -77,16 +87,18 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
 
       if (result.error) {
         console.error("Failed to load active workout:", result.error);
+        setActiveWorkout(null);
       } else if (result.data) {
         setActiveWorkout(result.data);
         calculateTimer(result.data);
       }
     } catch (err) {
       console.error("Failed to load active workout:", err);
+      setActiveWorkout(null);
     } finally {
       setLoading(false);
     }
-  });
+  }, [calculateTimer]);
 
   const startTimer = useEffectEvent(() => {
     if (timerInterval) return;
@@ -108,7 +120,7 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
   // Load active workout on mount
   useEffect(() => {
     void loadActiveWorkout();
-  }, []);
+  }, [loadActiveWorkout]);
 
   // Timer effect
   useEffect(() => {
@@ -122,15 +134,6 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
       stopTimer();
     };
   }, [activeWorkout]);
-
-  const calculateTimer = useCallback((workout: Workout) => {
-    if (workout.started_at) {
-      const startTime = new Date(workout.started_at).getTime();
-      const currentTime = new Date().getTime();
-      const elapsedSeconds = Math.floor((currentTime - startTime) / 1000);
-      setWorkoutTimer(elapsedSeconds);
-    }
-  }, []);
 
   const startWorkout = useCallback(async (workoutData: WorkoutCreate): Promise<Result<undefined>> => {
     setLoading(true);
@@ -745,6 +748,7 @@ export function ActiveWorkoutProvider({ children }: ActiveWorkoutProviderProps):
     loading,
     error,
     workoutTimer,
+    loadActiveWorkout,
     startWorkout,
     startWorkoutFromTemplate,
     completeWorkout,

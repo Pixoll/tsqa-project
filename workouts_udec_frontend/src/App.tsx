@@ -14,8 +14,8 @@ import WorkoutsPage from "./pages/WorkoutsPage";
 
 export default function App(): JSX.Element {
   return (
-    <AuthProvider>
-      <ActiveWorkoutProvider>
+    <ActiveWorkoutProvider>
+      <AuthProvider>
         <Router>
           <Routes>
             <Route path="/login" element={<LoginPage/>}/>
@@ -71,7 +71,7 @@ export default function App(): JSX.Element {
             <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
           </Routes>
         </Router>
-      </ActiveWorkoutProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </ActiveWorkoutProvider>
   );
 }

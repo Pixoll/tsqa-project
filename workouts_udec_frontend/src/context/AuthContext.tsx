@@ -7,6 +7,7 @@ import  {
   type UserCreate,
 } from "@/api";
 import { config } from "@/config";
+import { useActiveWorkout } from "@/context/ActiveWorkoutContext";
 import type { ReactNode } from "react";
 import { createContext, type JSX, useContext, useEffect, useState } from "react";
 
@@ -38,6 +39,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem(config.tokenStorageKey));
   const [loading, setLoading] = useState(true);
+  const { loadActiveWorkout } = useActiveWorkout();
 
   useEffect(() => {
     const initAuth = async () => {
@@ -65,14 +67,17 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
           setUser(null);
         }
       } else {
+        localStorage.removeItem(config.tokenStorageKey);
+        localStorage.removeItem(config.userStorageKey);
         setToken(null);
         setUser(null);
       }
+      await loadActiveWorkout();
       setLoading(false);
     };
 
     void initAuth();
-  }, []);
+  }, [loadActiveWorkout]);
 
   const login = async (credentials: LoginCredentials): Promise<Result<undefined>> => {
     try {
@@ -104,6 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
 
       localStorage.setItem(config.userStorageKey, JSON.stringify(userResult.data));
       setUser(userResult.data);
+      await loadActiveWorkout();
 
       return {
         ok: true,
@@ -157,6 +163,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
     localStorage.removeItem(config.userStorageKey);
     setToken(null);
     setUser(null);
+    void loadActiveWorkout();
   };
 
   const value: AuthContextType = {
