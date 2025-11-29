@@ -75,29 +75,27 @@ test.describe('Workout/Workouts flow', () => {
         });
 
         test('completed workout appears in history', async ({ page }) => {
-            // Venimos de haber completado al menos un workout en tests anteriores del describe
+            await layoutNavbar.goToDashboard();
 
-            // Ir a History desde el navbar
             await layoutNavbar.goToHistory();
             const historyPage = new HistoryPage(page);
 
-            // Ver que la página de historial cargó
             await expect(historyPage.header).toBeVisible();
 
-            // Refrescar la lista (opcional pero útil)
             await historyPage.refreshWorkouts();
-            await page.waitForTimeout(5000); // 1s de margen
-            await historyPage.refreshWorkouts();
+
+            await historyPage.loadingSpinner.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+
+            await expect(historyPage.workoutListItems).not.toHaveCount(0, { timeout: 5000 });
 
             const count = await historyPage.workoutListItems.count();
             expect(count).toBeGreaterThan(0);
 
-            // Abrir el primero y comprobar que muestra detalles
             await historyPage.openWorkoutDetailsByIndex(0);
 
-            // Cerrar el modal
             await historyPage.closeWorkoutModal();
         });
+
     });
 
     test.describe('User Interaction', () => {

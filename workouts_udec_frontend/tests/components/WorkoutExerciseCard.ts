@@ -1,4 +1,3 @@
-// components/WorkoutExerciseCard.ts
 import { Page, Locator, expect } from '@playwright/test';
 import { WorkoutSetRow } from './WorkoutSetRow';
 
@@ -25,7 +24,7 @@ export class WorkoutExerciseCard {
         this.title = root.getByRole('heading', { level: 3 });
         this.typeBadge = root.locator('span.rounded-full.text-xs.font-medium');
 
-        // Botón de notas por nombre accesible
+
         this.notesToggleButton = root.getByRole('button', { name: 'Exercise notes' });
         this.notesTextarea = root.locator('textarea#exerciseNotes');
         this.notesSaveButton = root.getByRole('button', { name: /^Save$/i });
@@ -41,7 +40,6 @@ export class WorkoutExerciseCard {
         await expect(this.title).toHaveText(name);
     }
 
-    // ----- Notes -----
     async openNotes() {
         await this.notesToggleButton.click();
         await expect(this.notesTextarea).toBeVisible();
@@ -63,7 +61,6 @@ export class WorkoutExerciseCard {
         await expect(this.notesTextarea).toBeHidden();
     }
 
-    // ----- Sets -----
     async expectNoSets() {
         await expect(this.setsEmptyState).toBeVisible();
     }

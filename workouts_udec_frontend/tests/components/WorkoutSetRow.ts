@@ -1,4 +1,3 @@
-// components/WorkoutSetRow.ts
 import { Locator, expect } from '@playwright/test';
 
 export class WorkoutSetRow {
@@ -16,10 +15,8 @@ export class WorkoutSetRow {
     constructor(root: Locator) {
         this.root = root;
 
-        // Nº de set (primera columna, "1kgsms" / "2kgsms" etc. está en la fila)
         this.setNumberCell = root.locator('div').first();
 
-        // Inputs de la fila (en orden: weight, reps, rest min, rest seg, notes)
         const inputs = root.locator('input, textarea');
         this.weightInput = inputs.nth(0);
         this.repsInput = inputs.nth(1);
@@ -27,7 +24,7 @@ export class WorkoutSetRow {
         this.restSecondsInput = inputs.nth(3);
         this.notesInput = inputs.nth(4);
 
-        // Botones accesibles
+
         this.completeButton = root.getByRole('button', { name: 'Complete set' });
         this.deleteButton = root.getByRole('button', { name: 'Delete set' });
     }

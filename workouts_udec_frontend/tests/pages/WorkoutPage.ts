@@ -24,7 +24,6 @@ export class WorkoutPage {
   readonly completeConfirmCancelButton: Locator;
   readonly completeConfirmOkButton: Locator;
 
-  // Cards de ejercicios en el workout
   readonly exerciseCards: Locator;
 
   constructor(page: Page) {
