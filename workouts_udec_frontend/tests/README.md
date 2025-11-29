@@ -44,19 +44,19 @@ Esta sección cubre cada archivo de pruebas, qué flujo automatiza y qué elemen
 Valida todos los flujos de autenticación para usuarios y administradores.
 
 - Flujo general
-  Carga correcta del formulario de login.
-  Interacción con inputs y envío del formulario.
-  Validación de éxito o error según la operación.
+  - Carga correcta del formulario de login.
+  - Interacción con inputs y envío del formulario.
+  - Validación de éxito o error según la operación.
 
 - Casos cubiertos
-  Login exitoso:
+  - Login exitoso:
     - Completa email y contraseña válidos.
     - Verifica que la aplicación redirige a `/dashboard`.
-  Login fallido:
+  - Login fallido:
     - Email inexistente.
     - Contraseña incorrecta.
     - Muestra mensajes de error.
-  Validación de campos:
+  - Validación de campos:
     - Campos vacíos.
     - Formato de email inválido.
 
@@ -66,18 +66,18 @@ Valida todos los flujos de autenticación para usuarios y administradores.
 Valida el flujo completo de registro, la verificación de campos y las restricciones del backend.
 
 - Flujo general
-  Función completa del formulario de registro.
-  Validaciones del frontend.
-  Validaciones del backend.
+  - Función completa del formulario de registro.
+  - Validaciones del frontend.
+  - Validaciones del backend.
 
 - Casos cubiertos
-  Registro exitoso:
+  - Registro exitoso:
     - Completa todos los campos correctamente.
     - Verifica que aparece un mensaje de éxito.
-  Email ya registrado:
+  - Email ya registrado:
     - Intenta registrar un email existente.
     - Se muestra un mensaje de error.
-  Contraseñas no coinciden:
+  - Contraseñas no coinciden:
     - Las contraseñas no coinciden.
     - Se muestra un mensaje de error.
 
@@ -87,18 +87,18 @@ Valida el flujo completo de registro, la verificación de campos y las restricci
 Verifica la accesibilidad del dashboard, su contenido y los flujos iniciales del usuario.
 
 - Flujo general
-  Redirección automática al dashboard después del login.
-  Lectura de elementos visibles del Navbar.
-  Comprobación de que los permisos que modifican la interfaz.
-  Validación de éxito o error según la operación.
+  - Redirección automática al dashboard después del login.
+  - Lectura de elementos visibles del Navbar.
+  - Comprobación de que los permisos que modifican la interfaz.
+  - Validación de éxito o error según la operación.
 
 - Casos cubiertos
-  Para usuarios:
+  - Para usuarios:
     - Login a su cuenta usuarios.
     - Verificación de elementos visibles según su rol.
     - Navegación hacia el perfil mediante el botón View Profile.
     - Apertura y cierre del modal Start Workout.
-  Para administradores:
+  - Para administradores:
     - Login a su cuenta administrador.
     - Verificación de Admin Panel visible.
     - Navegación hacia /admin.
@@ -111,65 +111,106 @@ Verifica la accesibilidad del dashboard, su contenido y los flujos iniciales del
 Simula cambios en los datos de la cuenta del usuario.
 
 - Flujo general
-  Inicio de sesión como usuario.
-  Navegación hacia el perfil.
-  Interacción de los campos correspondiente.
-  Validación de éxito o error según la operación.
+  - Inicio de sesión como usuario.
+  - Navegación hacia el perfil.
+  - Interacción de los campos correspondiente.
+  - Validación de éxito o error según la operación.
 
 - Casos cubiertos
-  Edición de datos personales:
+  - Edición de datos personales:
     - Nombre de usuario.
     - Nombre completo
     - Email.
     - Contraseña.
-  Cambio de contraseña fallido:
+  - Cambio de contraseña fallido:
     - Contraseña actual incorrecta.
     - Contraseña nueva no coinciden con la de confirmacion.
-  Persistencia de cambios:
+  - Persistencia de cambios:
     - Tras actualizar datos, se muestra mensaje de éxito.
     - Se verifica que el backend devuelve los datos nuevos.
 
 ---
 
-
 ### 5. admin.spec.ts — Panel de administración
 Cubre todas las herramientas avanzadas para administradores como gestión de usuarios, ejercicios y plantillas.
 
 - Flujo general
-  Inicio de sesión como administrador.
-  Acceso al panel mediante el Navbar.
-  Navegación entre pestañas: 
+  - Inicio de sesión como administrador.
+  - Acceso al panel mediante el Navbar.
+  - Navegación entre pestañas: 
     - Usuarios
     - Ejercicios
-    - Plantillas.
-  Interacción de los campos correspondiente.
-  Validación de éxito o error según la operación.
+    - Plantillas
+  - Interacción de los campos correspondiente.
+  - Validación de éxito o error según la operación.
 
 - Casos cubiertos
-  Gestión de Usuarios:
+  - Gestión de Usuarios:
     - Crear nuevo usuario.
     - Editar usuario.
     - Eliminar usuario.
     - Filtrar usuarios por nombre email rol o estado.
     - Limpiar filtros y verificar que mostra todos los registros.
-  Gestión de Ejercicios:
+  - Gestión de Ejercicios:
     - Crear ejercicio en una lista nueva
     - Crear ejercicio en una lista existente
     - Filtrar Filtrar ejercicios por nombre, tipo de ejercicio o grupo muscular.
-  Gestión de Plantillas:
+  - Gestión de Plantillas:
     - Crear plantilla.
     - Añadir ejercicios.
     - Filtrar plantillas
     - Eliminar o editar
 
 ---
+
+### 6. workout.spec.ts — Gestión de entrenamientos
+Cubre las funcionalidades principales relacionadas con los entrenamientos del usuario, verificando que pueda crear, iniciar, finalizar y visualizar workouts según los flujos esperados dentro del sistema.
+
+- Flujo general
+  - Login del usuario o admin según test
+  - Navegación desde Dashboard a Workouts utilizando el Navbar.
+  - Creación de entrenamientos en blanco.
+  - Adición de ejercicios.
+  - Manejo de sets dentro de un ejercicio.
+  - Finalización o cancelación de un entrenamiento.
+  - Verificación del historial de entrenamientos finalizados.
+
+- Casos cubiertos
+  - Crear un workout vacío:
+    - El usuario o admin abre el modal Start Workout.
+    - Selecciona la opción de entrenamiento vacío.
+    - Se redirige correctamente a la vista `/workout`.
+  - Añadir un ejercicio existente:
+    - La página detecta si hay un workout activo.
+    - El usuario continúa ese workout.
+    - Abre el modal del selector de ejercicios.
+    - Añade un ejercicio existente.
+    - Verifica que el ejercicio aparezca en la pantalla de workout.
+  - Añadir sets a un ejercicio dentro del workout:
+    - Se selecciona una WorkoutExerciseCard
+    - Se valida que inicialmente no tenga sets.
+    - Se añaden sets con los botones correspondientes.
+    - Se verifica visualmente la actualización
+  - Verificar que un workout aparece en el historial:
+    - Se selecciona una WorkoutExerciseCard
+    - Se refresca la lista de workouts.
+    - Se verifica que exista al menos un registro.
+    - Se abre el detalle de un workout del historial.git push
+
+---
+
 ## Requisitos previos
 
 Antes de ejecutar o depurar las pruebas automatizadas del frontend, asegúrate de cumplir con los siguientes requisitos:
 
 - Node.js (versión recomendada por el proyecto)
 - Instala las dependencias del frontend npm o yarn
-- Playwright instalado como dependencia del proyecto
+- Playwright instalado como dependencia del proyecto si no está instalado, ejecuta:
+  ```
+  npm install --save-dev @playwright/test
+  npx playwright install
+
+  ```
 - (Opcional) Docker, si el proyecto ofrece contenedores para la API o el frontend
 
 ---
