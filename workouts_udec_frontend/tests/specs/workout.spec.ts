@@ -1,163 +1,165 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
-import { LayoutNavbar } from '../components/LayoutNavbar';
-import { WorkoutsPage } from '../pages/WorkoutsPage';
-import { StartWorkoutModal } from '../components/StartWorkoutModal';
-import {WorkoutPage} from "../pages/WorkoutPage";
-import {ExerciseSelectorModal} from "../components/ExerciseSelectorModal";
-import {WorkoutExerciseCard} from "../components/WorkoutExerciseCard";
-import {HistoryPage} from "../pages/HistoryPage";
+import { expect, test } from "@playwright/test";
+import { ExerciseSelectorModal } from "../components/ExerciseSelectorModal";
+import { LayoutNavbar } from "../components/LayoutNavbar";
+import { StartWorkoutModal } from "../components/StartWorkoutModal";
+import { WorkoutExerciseCard } from "../components/WorkoutExerciseCard";
+import { HistoryPage } from "../pages/HistoryPage";
+import { LoginPage } from "../pages/LoginPage";
+import { WorkoutPage } from "../pages/WorkoutPage";
+import { WorkoutsPage } from "../pages/WorkoutsPage";
 
-test.describe('Workout/Workouts flow', () => {
-    let workoutsPage: WorkoutsPage;
-    let layoutNavbar: LayoutNavbar;
+test.describe("Workout/Workouts flow", () => {
+  let workoutsPage: WorkoutsPage;
+  let layoutNavbar: LayoutNavbar;
 
-    test.describe('Admin Interaction', () => {
+  test.describe("Admin Interaction", () => {
 
-        test.beforeEach(async ({ page }) => {
-            const loginPage = new LoginPage(page);
-            await loginPage.goto();
-            await loginPage.fillForm({
-                email: 'admin@example.com',
-                password: 'admin123',
-            });
-            await loginPage.submit();
-            await page.waitForURL(/.*dashboard/);
+    test.beforeEach(async ({ page }) => {
+      const loginPage = new LoginPage(page);
+      await loginPage.goto();
+      await loginPage.fillForm({
+        email: "admin@example.com",
+        password: "admin123",
+      });
+      await loginPage.submit();
+      await page.waitForURL(/.*dashboard/);
 
-            layoutNavbar = new LayoutNavbar(page);
-            await layoutNavbar.goToWorkouts();
-            workoutsPage = new WorkoutsPage(page);
-        });
-
-        test('create empty workout', async ({page}) => {
-            await workoutsPage.openStartEmptyWorkout();
-
-            const startModal = new StartWorkoutModal(page);
-            await startModal.startBlankWorkout('Workout vacío admin');
-
-            await expect(page).toHaveURL(/.*workout/);
-        });
-
-        test('continue active workout and add existing exercise', async ({ page }) => {
-            await workoutsPage.isWorkoutActive();
-            await workoutsPage.continueWorkout();
-            await expect(page).toHaveURL(/.*workout/);
-
-            const workoutPage = new WorkoutPage(page);
-            await workoutPage.openExerciseSelector();
-
-            const exerciseSelector = new ExerciseSelectorModal(page);
-            await exerciseSelector.waitForOpen();
-
-            await exerciseSelector.addExerciseByName('Planchas Test');
-
-            await expect(page).toHaveURL(/.*workout/);
-            await expect(page.getByText('Planchas Test')).toBeVisible();
-        });
-
-        test('continue active workout and add two new sets and complete workout', async ({ page }) => {
-            await workoutsPage.isWorkoutActive();
-            await workoutsPage.continueWorkout();
-            await expect(page).toHaveURL(/.*workout/);
-
-            const workoutPage = new WorkoutPage(page);
-
-            const cardRoot = workoutPage.exerciseCards.filter({ hasText: 'Planchas Test' });
-            const card = new WorkoutExerciseCard(page, cardRoot);
-
-            await card.expectNoSets();
-
-            await card.addOneSetAndExpectHeader();
-            await card.clickAddSet();
-
-            await workoutPage.confirmCompleteWorkout();
-            await expect(page).toHaveURL(/.*dashboard/);
-        });
-
-        test('completed workout appears in history', async ({ page }) => {
-            await layoutNavbar.goToDashboard();
-
-            await layoutNavbar.goToHistory();
-            const historyPage = new HistoryPage(page);
-
-            await expect(historyPage.header).toBeVisible();
-
-            await historyPage.refreshWorkouts();
-
-            await historyPage.loadingSpinner.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
-
-            await expect(historyPage.workoutListItems).not.toHaveCount(0, { timeout: 5000 });
-
-            const count = await historyPage.workoutListItems.count();
-            expect(count).toBeGreaterThan(0);
-
-            await historyPage.openWorkoutDetailsByIndex(0);
-
-            await historyPage.closeWorkoutModal();
-        });
-
+      layoutNavbar = new LayoutNavbar(page);
+      await layoutNavbar.goToWorkouts();
+      workoutsPage = new WorkoutsPage(page);
     });
 
-    test.describe('User Interaction', () => {
+    test("create empty workout", async ({ page }) => {
+      await workoutsPage.openStartEmptyWorkout();
 
-        test.beforeEach(async ({ page }) => {
-            const loginPage = new LoginPage(page);
-            await loginPage.goto();
-            await loginPage.fillForm({
-                email: 'usuario@test.com',
-                password: 'securePassword',
-            });
-            await loginPage.submit();
-            await page.waitForURL(/.*dashboard/);
+      const startModal = new StartWorkoutModal(page);
+      await startModal.startBlankWorkout("Workout vacío admin");
 
-            layoutNavbar = new LayoutNavbar(page);
-            await layoutNavbar.goToWorkouts();
-            workoutsPage = new WorkoutsPage(page);
-        });
-
-        test('create empty workout', async ({page}) => {
-            await workoutsPage.openStartEmptyWorkout();
-
-            const startModal = new StartWorkoutModal(page);
-            await startModal.startBlankWorkout('Workout vacío user');
-
-            await expect(page).toHaveURL(/.*workout/);
-        });
-
-        test('continue active workout and add existing exercise', async ({ page }) => {
-            await workoutsPage.isWorkoutActive();
-            await workoutsPage.continueWorkout();
-            await expect(page).toHaveURL(/.*workout/);
-
-            const workoutPage = new WorkoutPage(page);
-            await workoutPage.openExerciseSelector();
-
-            const exerciseSelector = new ExerciseSelectorModal(page);
-            await exerciseSelector.waitForOpen();
-
-            await exerciseSelector.addExerciseByName('Press banca Test');
-
-            await expect(page).toHaveURL(/.*workout/);
-            await expect(page.getByText('Press banca Test')).toBeVisible();
-        });
-
-        test('continue active workout and add two new sets and complete workout', async ({ page }) => {
-            await workoutsPage.isWorkoutActive();
-            await workoutsPage.continueWorkout();
-            await expect(page).toHaveURL(/.*workout/);
-
-            const workoutPage = new WorkoutPage(page);
-
-            const cardRoot = workoutPage.exerciseCards.filter({ hasText: 'Press banca Test' });
-            const card = new WorkoutExerciseCard(page, cardRoot);
-
-            await card.expectNoSets();
-
-            await card.addOneSetAndExpectHeader();
-            await card.clickAddSet();
-
-            await workoutPage.cancelWorkoutViaButtonAndConfirmDialog();
-            await expect(page).toHaveURL(/.*dashboard/);
-        });
+      await expect(page).toHaveURL(/.*workout/);
     });
+
+    test("continue active workout and add existing exercise", async ({ page }) => {
+      await workoutsPage.isWorkoutActive();
+      await workoutsPage.continueWorkout();
+      await expect(page).toHaveURL(/.*workout/);
+
+      const workoutPage = new WorkoutPage(page);
+      await workoutPage.openExerciseSelector();
+
+      const exerciseSelector = new ExerciseSelectorModal(page);
+      await exerciseSelector.waitForOpen();
+
+      await exerciseSelector.addExerciseByName("Planchas Test");
+
+      await expect(page).toHaveURL(/.*workout/);
+      await expect(page.getByText("Planchas Test")).toBeVisible();
+    });
+
+    test("continue active workout and add two new sets and complete workout", async ({ page }) => {
+      await workoutsPage.isWorkoutActive();
+      await workoutsPage.continueWorkout();
+      await expect(page).toHaveURL(/.*workout/);
+
+      const workoutPage = new WorkoutPage(page);
+
+      const cardRoot = workoutPage.exerciseCards.filter({ hasText: "Planchas Test" });
+      const card = new WorkoutExerciseCard(page, cardRoot);
+
+      await card.expectNoSets();
+
+      await card.addOneSetAndExpectHeader();
+      await card.clickAddSet();
+
+      await workoutPage.confirmCompleteWorkout();
+      await expect(page).toHaveURL(/.*dashboard/);
+    });
+
+    test("completed workout appears in history", async ({ page }) => {
+      await layoutNavbar.goToDashboard();
+
+      await layoutNavbar.goToHistory();
+      const historyPage = new HistoryPage(page);
+
+      await expect(historyPage.header).toBeVisible();
+
+      await historyPage.refreshWorkouts();
+
+      await historyPage.loadingSpinner.waitFor({ state: "detached", timeout: 5000 }).catch(() => {
+        //
+      });
+
+      await expect(historyPage.workoutListItems).not.toHaveCount(0, { timeout: 5000 });
+
+      const count = await historyPage.workoutListItems.count();
+      expect(count).toBeGreaterThan(0);
+
+      await historyPage.openWorkoutDetailsByIndex(0);
+
+      await historyPage.closeWorkoutModal();
+    });
+
+  });
+
+  test.describe("User Interaction", () => {
+
+    test.beforeEach(async ({ page }) => {
+      const loginPage = new LoginPage(page);
+      await loginPage.goto();
+      await loginPage.fillForm({
+        email: "usuario@test.com",
+        password: "securePassword",
+      });
+      await loginPage.submit();
+      await page.waitForURL(/.*dashboard/);
+
+      layoutNavbar = new LayoutNavbar(page);
+      await layoutNavbar.goToWorkouts();
+      workoutsPage = new WorkoutsPage(page);
+    });
+
+    test("create empty workout", async ({ page }) => {
+      await workoutsPage.openStartEmptyWorkout();
+
+      const startModal = new StartWorkoutModal(page);
+      await startModal.startBlankWorkout("Workout vacío user");
+
+      await expect(page).toHaveURL(/.*workout/);
+    });
+
+    test("continue active workout and add existing exercise", async ({ page }) => {
+      await workoutsPage.isWorkoutActive();
+      await workoutsPage.continueWorkout();
+      await expect(page).toHaveURL(/.*workout/);
+
+      const workoutPage = new WorkoutPage(page);
+      await workoutPage.openExerciseSelector();
+
+      const exerciseSelector = new ExerciseSelectorModal(page);
+      await exerciseSelector.waitForOpen();
+
+      await exerciseSelector.addExerciseByName("Press banca Test");
+
+      await expect(page).toHaveURL(/.*workout/);
+      await expect(page.getByText("Press banca Test")).toBeVisible();
+    });
+
+    test("continue active workout and add two new sets and complete workout", async ({ page }) => {
+      await workoutsPage.isWorkoutActive();
+      await workoutsPage.continueWorkout();
+      await expect(page).toHaveURL(/.*workout/);
+
+      const workoutPage = new WorkoutPage(page);
+
+      const cardRoot = workoutPage.exerciseCards.filter({ hasText: "Press banca Test" });
+      const card = new WorkoutExerciseCard(page, cardRoot);
+
+      await card.expectNoSets();
+
+      await card.addOneSetAndExpectHeader();
+      await card.clickAddSet();
+
+      await workoutPage.cancelWorkoutViaButtonAndConfirmDialog();
+      await expect(page).toHaveURL(/.*dashboard/);
+    });
+  });
 });

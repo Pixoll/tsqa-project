@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { type Locator, type Page } from "@playwright/test";
 
 export class LoginPage {
   readonly page: Page;
@@ -10,16 +10,16 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.emailInput = page.locator('input[name="email"]');
-    this.passwordInput = page.locator('input[name="password"]');
-    this.submitButton = page.getByRole('button', { name: /sign in/i });
-    this.errorMessage = page.locator('.bg-red-50');
-    this.registerButton = page.getByRole('link', { name: /create a new account/i });
+    this.emailInput = page.locator("input[name=\"email\"]");
+    this.passwordInput = page.locator("input[name=\"password\"]");
+    this.submitButton = page.getByRole("button", { name: /sign in/i });
+    this.errorMessage = page.locator(".bg-red-50");
+    this.registerButton = page.getByRole("link", { name: /create a new account/i });
 
   }
 
   async goto() {
-    await this.page.goto('http://localhost:5173/login');
+    await this.page.goto("http://localhost:5173/login");
   }
 
   async fillForm({ email, password }: { email: string; password: string }) {

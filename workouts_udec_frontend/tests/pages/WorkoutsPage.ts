@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export class WorkoutsPage {
   readonly page: Page;
@@ -22,30 +22,30 @@ export class WorkoutsPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.headerTitle = page.getByRole('heading', { name: 'Workouts' });
-    this.quickStartCard = page.getByRole('heading', { name: 'Quick Start' }).locator('..').locator('..');
-    this.startEmptyWorkoutButton = page.getByRole('button', { name: /Start Empty Workout/i });
-    this.viewHistoryButton = page.getByRole('button', { name: /View Workout History/i });
-    this.templatesSectionTitle = page.getByRole('heading', { name: /Workout Templates/i });
-    this.templateCards = page.locator('div.border.border-gray-200.rounded-lg.p-6');
+    this.headerTitle = page.getByRole("heading", { name: "Workouts" });
+    this.quickStartCard = page.getByRole("heading", { name: "Quick Start" }).locator("..").locator("..");
+    this.startEmptyWorkoutButton = page.getByRole("button", { name: /Start Empty Workout/i });
+    this.viewHistoryButton = page.getByRole("button", { name: /View Workout History/i });
+    this.templatesSectionTitle = page.getByRole("heading", { name: /Workout Templates/i });
+    this.templateCards = page.locator("div.border.border-gray-200.rounded-lg.p-6");
     this.templateCardByName = (name: string) =>
       this.templateCards.filter({ hasText: name });
-    this.continueWorkoutButton = page.getByRole('button', { name: /Continue Workout/i });
-    this.activeWorkoutBanner = page.getByText('Workout in Progress').locator('..').locator('..');
-    this.errorMessage = page.locator('.bg-red-50');
+    this.continueWorkoutButton = page.getByRole("button", { name: /Continue Workout/i });
+    this.activeWorkoutBanner = page.getByText("Workout in Progress").locator("..").locator("..");
+    this.errorMessage = page.locator(".bg-red-50");
 
-    this.previewButtons = page.getByRole('button', { name: /^Preview$/i });
-    this.startButtons = page.getByRole('button', { name: /^Start$/i });
+    this.previewButtons = page.getByRole("button", { name: /^Preview$/i });
+    this.startButtons = page.getByRole("button", { name: /^Start$/i });
 
-    this.templatePreviewModal = page.locator('div.bg-white.rounded-lg.p-6.max-w-2xl');
-    this.templatePreviewTitle = this.templatePreviewModal.getByRole('heading');
-    this.templatePreviewCloseButton = this.templatePreviewModal.getByRole('button', { name: /Close/i });
+    this.templatePreviewModal = page.locator("div.bg-white.rounded-lg.p-6.max-w-2xl");
+    this.templatePreviewTitle = this.templatePreviewModal.getByRole("heading");
+    this.templatePreviewCloseButton = this.templatePreviewModal.getByRole("button", { name: /Close/i });
     this.templatePreviewStartThisWorkoutButton =
-      this.templatePreviewModal.getByRole('button', { name: /Start This Workout/i });
+      this.templatePreviewModal.getByRole("button", { name: /Start This Workout/i });
   }
 
   async goto() {
-    await this.page.goto('/workouts');
+    await this.page.goto("/workouts");
     await expect(this.headerTitle).toBeVisible();
   }
 
@@ -53,7 +53,7 @@ export class WorkoutsPage {
     return await this.viewHistoryButton.isVisible();
   }
 
-  async continueWorkout(){
+  async continueWorkout() {
     await this.continueWorkoutButton.click();
   }
 
@@ -68,14 +68,14 @@ export class WorkoutsPage {
   async openTemplatePreviewByName(name: string) {
     const card = this.templateCardByName(name);
     await expect(card).toBeVisible();
-    await card.getByRole('button', { name: /^Preview$/i }).click();
+    await card.getByRole("button", { name: /^Preview$/i }).click();
     await expect(this.templatePreviewModal).toBeVisible();
   }
 
   async startTemplateByName(name: string) {
     const card = this.templateCardByName(name);
     await expect(card).toBeVisible();
-    await card.getByRole('button', { name: /^Start$/i }).click();
+    await card.getByRole("button", { name: /^Start$/i }).click();
   }
 
   async expectTemplateVisible(name: string) {
@@ -83,7 +83,7 @@ export class WorkoutsPage {
   }
 
   async expectNoTemplatesMessage() {
-    await expect(this.page.getByText('No templates available')).toBeVisible();
+    await expect(this.page.getByText("No templates available")).toBeVisible();
   }
 
 }
