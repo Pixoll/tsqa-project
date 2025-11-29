@@ -37,7 +37,7 @@ export class ProfilePage {
   }
 
   async goto() {
-    await this.page.goto("http://localhost:5173/profile");
+    await this.page.goto("/profile");
   }
 
   async updateProfile({

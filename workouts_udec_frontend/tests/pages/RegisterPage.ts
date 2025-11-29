@@ -24,7 +24,7 @@ export class RegisterPage {
   }
 
   async goto() {
-    await this.page.goto("http://localhost:5173/register");
+    await this.page.goto("/register");
   }
 
   async fillForm({ username, email, password, confirmPassword, full_name }: {

@@ -1,12 +1,14 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
   workers: 1,
   fullyParallel: false,
   use: {
-    baseURL: 'http://localhost:8000',
+    baseURL: "http://localhost:5173",
     headless: true,
+    screenshot: "only-on-failure",
+    trace: "on-first-retry",
   },
-  globalSetup: './global-setup',
+  globalSetup: "./global-setup",
 });

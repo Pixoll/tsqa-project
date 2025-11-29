@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    env_file:
+      - ./workouts_udec_backend/.env
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  backend:
+    build:
+      context: ./workouts_udec_backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./workouts_udec_backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/docs" ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    networks:
+      - backend
+      - frontend
+
+  frontend:
+    build:
+      context: ./workouts_udec_frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:4173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:4173" ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    networks:
+      - frontend
+
+  playwright:
+    build:
+      context: ./workouts_udec_frontend
+      dockerfile: playwright.Dockerfile
+    depends_on:
+      frontend:
+        condition: service_healthy
+    network_mode: host
+
+networks:
+  backend:
+    driver: bridge
+  frontend:
+    driver: bridge

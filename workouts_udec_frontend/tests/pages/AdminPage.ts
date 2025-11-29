@@ -14,7 +14,7 @@ export class AdminPage {
   }
 
   async goto() {
-    await this.page.goto("http://localhost:5173/admin");
+    await this.page.goto("/admin");
   }
 
   async goToUsers() {
