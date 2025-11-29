@@ -29,7 +29,7 @@ const getBooleanEnvVar = (key: string, defaultValue = false): boolean => {
 };
 
 export const config: AppConfig = {
-  apiBaseUrl: getEnvVar("VITE_API_BASE_URL", "http://localhost:8000/api"),
+  apiBaseUrl: getEnvVar("VITE_API_BASE_URL", "http://localhost:8000"),
   appTitle: getEnvVar("VITE_APP_TITLE", "Workout Tracker"),
   appVersion: getEnvVar("VITE_APP_VERSION", "0.1.0"),
   debugMode: getBooleanEnvVar("VITE_DEBUG_MODE", false),

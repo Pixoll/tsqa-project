@@ -4,26 +4,29 @@
     "target": "ES2023",
     "lib": [
       "ES2023",
+      "DOM"
     ],
     "module": "ESNext",
     "skipLibCheck": true,
-    /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    /* Linting */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
+    "noUncheckedSideEffectImports": true
   },
   "include": [
     "vite.config.ts",
     "eslint.config.ts",
     "openapi-ts.config.ts",
-  ],
+    "playwright.config.ts",
+    "global-setup.ts",
+    "global-teardown.ts",
+    "tests/**/*.ts"
+  ]
 }

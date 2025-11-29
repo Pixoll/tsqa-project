@@ -28,7 +28,7 @@ This is a Single Page Application (SPA) built with React and TypeScript that pro
 ### Environment Variables
 ```bash
 # Required
-VITE_API_BASE_URL=http://localhost:8000/api  # Backend API URL
+VITE_API_BASE_URL=http://localhost:8000  # Backend API URL
 VITE_APP_TITLE="Workout Tracker"            # Application title
 VITE_APP_VERSION="0.1.0"                    # Application version
 

@@ -49,6 +49,14 @@ export class WorkoutsPage {
     await expect(this.headerTitle).toBeVisible();
   }
 
+  async isWorkoutActive(): Promise<boolean> {
+    return await this.viewHistoryButton.isVisible();
+  }
+
+  async continueWorkout(){
+    await this.continueWorkoutButton.click();
+  }
+
   async openStartEmptyWorkout() {
     await this.startEmptyWorkoutButton.click();
   }
@@ -77,4 +85,5 @@ export class WorkoutsPage {
   async expectNoTemplatesMessage() {
     await expect(this.page.getByText('No templates available')).toBeVisible();
   }
+
 }
