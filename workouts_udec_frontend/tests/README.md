@@ -131,7 +131,6 @@ Simula cambios en los datos de la cuenta del usuario.
 
 ---
 
-
 ### 5. admin.spec.ts — Panel de administración
 Cubre todas las herramientas avanzadas para administradores como gestión de usuarios, ejercicios y plantillas.
 
@@ -141,7 +140,7 @@ Cubre todas las herramientas avanzadas para administradores como gestión de usu
   Navegación entre pestañas: 
     - Usuarios
     - Ejercicios
-    - Plantillas.
+    - Plantillas
   Interacción de los campos correspondiente.
   Validación de éxito o error según la operación.
 
@@ -163,6 +162,43 @@ Cubre todas las herramientas avanzadas para administradores como gestión de usu
     - Eliminar o editar
 
 ---
+
+### 6. workout.spec.ts — Gestión de entrenamientos
+Cubre las funcionalidades principales relacionadas con los entrenamientos del usuario, verificando que pueda crear, iniciar, finalizar y visualizar workouts según los flujos esperados dentro del sistema.
+
+- Flujo general
+  Login del usuario o admin según test
+  Navegación desde Dashboard a Workouts utilizando el Navbar.
+  Creación de entrenamientos en blanco.
+  Adición de ejercicios.
+  Manejo de sets dentro de un ejercicio.
+  Finalización o cancelación de un entrenamiento.
+  Verificación del historial de entrenamientos finalizados.
+
+- Casos cubiertos
+  Crear un workout vacío:
+    - El usuario o admin abre el modal Start Workout.
+    - Selecciona la opción de entrenamiento vacío.
+    - Se redirige correctamente a la vista `/workout`.
+  Añadir un ejercicio existente:
+    - La página detecta si hay un workout activo.
+    - El usuario continúa ese workout.
+    - Abre el modal del selector de ejercicios.
+    - Añade un ejercicio existente.
+    - Verifica que el ejercicio aparezca en la pantalla de workout.
+  Añadir sets a un ejercicio dentro del workout:
+    - Se selecciona una WorkoutExerciseCard
+    - Se valida que inicialmente no tenga sets.
+    - Se añaden sets con los botones correspondientes.
+    - Se verifica visualmente la actualización
+  Verificar que un workout aparece en el historial:
+    - Se selecciona una WorkoutExerciseCard
+    - Se refresca la lista de workouts.
+    - Se verifica que exista al menos un registro.
+    - Se abre el detalle de un workout del historial.git push
+
+---
+
 ## Requisitos previos
 
 Antes de ejecutar o depurar las pruebas automatizadas del frontend, asegúrate de cumplir con los siguientes requisitos:
